@@ -189,7 +189,7 @@ public class RealEstateService {
                 r.getAssets().getId(),
                 r.getAssets().getName(),
                 r.getAssets().getAcquisition().getName(),
-                r.getAssets().getAssetType().getName(),
+                r.getAssets().getAssetCategory().getAssetType().getName(),
                 r.getAssets().getAssetCategory().getName(),
                 r.getAddress(),
                 r.getAssets().getDescription(),

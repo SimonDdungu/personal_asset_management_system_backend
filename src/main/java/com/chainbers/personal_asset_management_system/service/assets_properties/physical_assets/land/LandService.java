@@ -94,7 +94,7 @@ public class LandService {
         Assets asset = land.getAssets();
         return new LandResponse(
                 land.getId(), asset.getId(), asset.getName(), asset.getAcquisition().getName(),
-                asset.getAssetType().getName(), asset.getAssetCategory().getName(),
+                asset.getAssetCategory().getAssetType().getName(), asset.getAssetCategory().getName(),
                 land.getAddress(), land.getAssets().getDescription(), land.getPlotNumber(),
                 land.getLandSize(), land.getLandSizeUnit(), asset.getCurrency(),
                 asset.getCurrentValue(), asset.getCurrentValueUpdatedAt(),

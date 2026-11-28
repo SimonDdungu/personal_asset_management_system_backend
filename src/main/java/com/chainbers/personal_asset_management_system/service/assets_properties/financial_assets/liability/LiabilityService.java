@@ -80,7 +80,7 @@ public class LiabilityService {
         Assets asset = liability.getAssets();
         return new LiabilityResponse(
                 liability.getId(), asset.getId(), asset.getName(), asset.getAcquisition().getName(),
-                asset.getAssetType().getName(), asset.getAssetCategory().getName(),
+                asset.getAssetCategory().getAssetType().getName(), asset.getAssetCategory().getName(),
                 liability.getCreditor(), liability.getDueDate(), liability.getDescription(),
                 asset.getCurrency(), asset.getCurrentValue(), asset.getCurrentValueUpdatedAt(),
                 assetDocumentService.getDocumentByAssetId(asset.getId()),

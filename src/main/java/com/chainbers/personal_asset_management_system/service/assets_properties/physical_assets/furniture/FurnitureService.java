@@ -84,7 +84,7 @@ public class FurnitureService {
         Assets asset = furniture.getAssets();
         return new FurnitureResponse(
                 furniture.getId(), asset.getId(), asset.getName(), asset.getAcquisition().getName(),
-                asset.getAssetType().getName(), asset.getAssetCategory().getName(),
+                asset.getAssetCategory().getAssetType().getName(), asset.getAssetCategory().getName(),
                 furniture.getBrand(), furniture.getMaterial(), furniture.getAssets().getDescription(),
                 asset.getCurrency(), asset.getCurrentValue(), asset.getCurrentValueUpdatedAt(),
                 assetImageService.getImagesByAssetId(asset.getId()),
