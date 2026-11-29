@@ -50,6 +50,9 @@ public class Liability {
     @Column(name = "is_secured", nullable = false)
     private boolean isSecured;
 
+    @Column(name = "interest_rate", precision = 7, scale = 2)
+    private BigDecimal interestRate;
+
     @Column(name = "start_date")
     private LocalDate startDate;
 

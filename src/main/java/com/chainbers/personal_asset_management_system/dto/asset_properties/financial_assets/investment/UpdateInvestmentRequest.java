@@ -14,7 +14,7 @@ public record UpdateInvestmentRequest(
         @Size(max = 255, message = "Institution exceeds limit.")
         String institution,
 
-        @Digits(integer = 3, fraction = 2, message = "Interest rate exceeds limit.")
+        @Digits(integer = 5, fraction = 2, message = "Interest rate exceeds limit.")
         @DecimalMin(value = "0.00", message = "Interest rate cannot be negative.")
         BigDecimal interestRate,
 

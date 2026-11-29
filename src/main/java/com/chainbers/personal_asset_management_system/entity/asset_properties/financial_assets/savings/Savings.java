@@ -33,7 +33,7 @@ public class Savings {
     @Column(name = "account_number", nullable = false)
     private String accountNumber;
 
-    @Column(name = "interest_rate", precision = 5, scale = 2)
+    @Column(name = "interest_rate", precision = 7, scale = 2)
     private BigDecimal interestRate;
 
     @Column(name = "maturity_date")

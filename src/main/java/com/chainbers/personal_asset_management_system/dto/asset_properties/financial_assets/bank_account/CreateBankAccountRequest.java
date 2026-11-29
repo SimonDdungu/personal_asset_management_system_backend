@@ -23,7 +23,7 @@ public record CreateBankAccountRequest(
         String bankAccountNumber,
 
         @DecimalMin(value = "0.00", message = "Interest rate cannot be negative.")
-        @Digits(integer = 3, fraction = 2, message = "Interest rate exceeds limit.")
+        @Digits(integer = 5, fraction = 2, message = "Interest rate exceeds limit.")
         BigDecimal interestRate,
 
         @NotBlank(message = "Currency is required.") @Size(max = 3, message = "Currency cannot exceed 3 characters.")

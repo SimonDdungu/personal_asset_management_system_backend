@@ -32,7 +32,7 @@ public class Investment {
     @Column
     private String institution;
 
-    @Column(name = "interest_rate", precision = 5, scale = 2)
+    @Column(name = "interest_rate", precision = 7, scale = 2)
     private BigDecimal interestRate;
 
     @Column(name = "reference_number")

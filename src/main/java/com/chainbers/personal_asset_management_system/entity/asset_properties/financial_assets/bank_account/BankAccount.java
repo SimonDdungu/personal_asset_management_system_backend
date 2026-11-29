@@ -32,7 +32,7 @@ public class BankAccount {
     @Column(name = "bank_account_number", nullable = false, length = 40)
     private String bankAccountNumber;
 
-    @Column(name = "interest_rate", precision = 5, scale = 2)
+    @Column(name = "interest_rate", precision = 7, scale = 2)
     private BigDecimal interestRate;
 
     @CreationTimestamp
