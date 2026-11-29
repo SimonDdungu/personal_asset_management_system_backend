@@ -4,8 +4,7 @@ import com.chainbers.personal_asset_management_system.entity.asset_files.images.
 import com.chainbers.personal_asset_management_system.entity.asset_properties.financial_assets.bank_account.BankAccount;
 import com.chainbers.personal_asset_management_system.entity.asset_properties.financial_assets.insurance.Insurance;
 import com.chainbers.personal_asset_management_system.entity.asset_properties.financial_assets.investment.Investment;
-import com.chainbers.personal_asset_management_system.entity.asset_properties.financial_assets.liability.Liability;
-import com.chainbers.personal_asset_management_system.entity.asset_properties.financial_assets.loan.Loans;
+import com.chainbers.personal_asset_management_system.entity.liability.Liability;
 import com.chainbers.personal_asset_management_system.entity.asset_properties.financial_assets.physical_cash.PhysicalCash;
 import com.chainbers.personal_asset_management_system.entity.asset_properties.financial_assets.retirement_fund.RetirementFund;
 import com.chainbers.personal_asset_management_system.entity.asset_properties.financial_assets.savings.Savings;
@@ -49,10 +48,6 @@ public class Assets {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "asset_category_id", nullable = false)
     private AssetCategory assetCategory;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "asset_type", nullable = false)
-    private AssetType assetType;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "acquisition_id", nullable = false)
@@ -116,12 +111,6 @@ public class Assets {
 
     @OneToMany(mappedBy = "assets", cascade = CascadeType.REMOVE)
     private List<Investment> investments = new ArrayList<>();
-
-    @OneToMany(mappedBy = "assets", cascade = CascadeType.REMOVE)
-    private List<Liability> liabilities = new ArrayList<>();
-
-    @OneToMany(mappedBy = "assets", cascade = CascadeType.REMOVE)
-    private List<Loans> loans = new ArrayList<>();
 
     @OneToMany(mappedBy = "assets", cascade = CascadeType.REMOVE)
     private List<PhysicalCash> physicalCash = new ArrayList<>();

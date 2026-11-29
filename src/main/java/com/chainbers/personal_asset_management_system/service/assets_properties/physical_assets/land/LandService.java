@@ -43,7 +43,6 @@ public class LandService {
         Land land = new Land();
         land.setAssets(asset);
         land.setAddress(request.address());
-        land.setDescription(request.description());
         land.setPlotNumber(request.plotNumber());
         land.setLandSize(request.landSize());
         land.setLandSizeUnit(request.landSizeUnit());
@@ -62,7 +61,6 @@ public class LandService {
     public LandResponse update(UUID id, UpdateLandRequest request, UUID userId) {
         Land land = findLand(id, userId);
         if (request.address() != null && !request.address().isBlank()) land.setAddress(request.address());
-        land.setDescription(request.description());
         if (request.plotNumber() != null && !request.plotNumber().isBlank()) land.setPlotNumber(request.plotNumber());
         if (request.landSize() != null && request.landSize().compareTo(BigDecimal.ZERO) >= 0) {
             land.setLandSize(request.landSize());

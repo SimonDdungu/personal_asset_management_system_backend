@@ -43,7 +43,6 @@ public class FurnitureService {
         furniture.setAssets(asset);
         furniture.setBrand(request.brand());
         furniture.setMaterial(request.material());
-        furniture.setDescription(request.description());
         Furniture saved = furnitureRepository.save(furniture);
 
         if (request.images() != null && !request.images().images().isEmpty()) {
@@ -60,7 +59,6 @@ public class FurnitureService {
         Furniture furniture = findFurniture(id, userId);
         furniture.setBrand(request.brand());
         furniture.setMaterial(request.material());
-        furniture.setDescription(request.description());
         return toResponse(furniture);
     }
 

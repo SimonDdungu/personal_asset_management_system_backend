@@ -52,7 +52,6 @@ public class BankAccountService {
         bankAccount.setBank(request.bank());
         bankAccount.setBankAccountNumber(request.bankAccountNumber());
         bankAccount.setInterestRate(request.interestRate());
-        bankAccount.setPreviousBalance(request.previousBalance());
         BankAccount saved = bankAccountRepository.save(bankAccount);
 
         if (request.documents() != null && !request.documents().documents().isEmpty()) {
@@ -97,8 +96,6 @@ public class BankAccountService {
                 BankAccountSpecification.nameContainsBankAccountNumber(filters.bankAccountNumber()),
                 BankAccountSpecification.interestRateFrom(filters.minInterestRate()),
                 BankAccountSpecification.interestRateTo(filters.maxInterestRate()),
-                BankAccountSpecification.previousBalanceFrom(filters.minPreviousBalance()),
-                BankAccountSpecification.previousBalanceTo(filters.maxPreviousBalance()),
                 BankAccountSpecification.currencyIs(toCurrency(filters.currency())),
                 BankAccountSpecification.currentValueFrom(filters.minValue()),
                 BankAccountSpecification.currentValueTo(filters.maxValue()),
@@ -130,7 +127,7 @@ public class BankAccountService {
         return new BankAccountResponse(
                 bankAccount.getId(), asset.getId(), asset.getName(), asset.getDescription(),
                 bankAccount.getBank(), bankAccount.getBankAccountNumber(), bankAccount.getInterestRate(),
-                asset.getCurrency().getCurrencyCode(), asset.getCurrentValue(), bankAccount.getPreviousBalance(),
+                asset.getCurrency().getCurrencyCode(), asset.getCurrentValue(),
                 asset.getCurrentValueUpdatedAt(), assetDocumentService.getDocumentByAssetId(asset.getId()),
                 bankAccount.getCreatedAt(), bankAccount.getUpdatedAt()
         );

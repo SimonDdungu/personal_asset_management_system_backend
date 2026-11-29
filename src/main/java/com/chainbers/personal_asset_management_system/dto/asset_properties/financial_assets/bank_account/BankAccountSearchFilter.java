@@ -10,8 +10,6 @@ public record BankAccountSearchFilter(
         BigDecimal maxInterestRate,
         String currency,
         BigDecimal minValue,
-        BigDecimal maxValue,
-        BigDecimal minPreviousBalance,
-        BigDecimal maxPreviousBalance
+        BigDecimal maxValue
 ) {
 }

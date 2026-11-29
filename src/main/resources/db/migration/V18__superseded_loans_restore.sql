@@ -1,0 +1,1 @@
+-- The temporary restoration was superseded by V20; retain this version for applied databases.

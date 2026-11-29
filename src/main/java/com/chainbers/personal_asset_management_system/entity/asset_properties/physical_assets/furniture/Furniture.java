@@ -32,9 +32,6 @@ public class Furniture {
     @Column
     private String material;
 
-    @Column
-    private String description;
-
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

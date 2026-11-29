@@ -11,11 +11,8 @@ public record CreateAssetsRequest(
         @Size(max = 255, message = "Name of asset exceeds limit.")
         String name,
 
-        @Size(max = 255, message = "Asset description exceeds limit.")
+        @Size(max = 2000, message = "Asset description exceeds limit.")
         String description,
-
-        @NotNull(message = "Asset Type is required!")
-        String assetType,
 
         @NotNull(message = "Asset Category is required!")
         String assetCategory,

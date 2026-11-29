@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,10 +24,10 @@ public class LiabilityController {
         return liabilityService.getById(id, user.getId());
     }
 
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public LiabilityResponse createLiability(
-            @Valid @ModelAttribute CreateLiabilityRequest request, @AuthenticationPrincipal User user) {
+            @Valid @RequestBody CreateLiabilityRequest request, @AuthenticationPrincipal User user) {
         return liabilityService.create(request, user.getId());
     }
 

@@ -1,11 +1,10 @@
 package com.chainbers.personal_asset_management_system.service.assets_properties.financial_assets.liability;
 
 import com.chainbers.personal_asset_management_system.dto.asset_properties.financial_assets.liability.*;
-import com.chainbers.personal_asset_management_system.entity.asset_properties.financial_assets.liability.Liability;
-import com.chainbers.personal_asset_management_system.entity.assets.Assets;
+import com.chainbers.personal_asset_management_system.entity.liability.Liability;
+import com.chainbers.personal_asset_management_system.entity.user.User;
 import com.chainbers.personal_asset_management_system.repository.asset_properties.financial_assets.liability.LiabilityRepository;
-import com.chainbers.personal_asset_management_system.service.asset_files.documents.AssetDocumentService;
-import com.chainbers.personal_asset_management_system.service.assets.AssetsService;
+import com.chainbers.personal_asset_management_system.repository.user.UserRepository;
 import com.chainbers.personal_asset_management_system.specifications.asset_properties.financial_assets.liability.LiabilitySpecification;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -15,17 +14,18 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.Currency;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class LiabilityService {
     private final LiabilityRepository liabilityRepository;
-    private final AssetsService assetsService;
-    private final AssetDocumentService assetDocumentService;
+    private final UserRepository userRepository;
 
     private Liability findLiability(UUID id, UUID userId) {
-        return liabilityRepository.findByIdAndAssetsUserId(id, userId)
+        return liabilityRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new EntityNotFoundException("Liability not found: " + id));
     }
 
@@ -36,26 +36,40 @@ public class LiabilityService {
 
     @Transactional
     public LiabilityResponse create(CreateLiabilityRequest request, UUID userId) {
-        Assets asset = assetsService.createEntity(request.asset(), userId);
-        Liability liability = new Liability();
-        liability.setAssets(asset);
-        liability.setCreditor(request.creditor());
-        liability.setDueDate(request.dueDate());
-        liability.setDescription(request.description());
-        Liability saved = liabilityRepository.save(liability);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
 
-        if (request.documents() != null && !request.documents().documents().isEmpty()) {
-            assetDocumentService.create(request.documents(), asset);
-        }
-        return toResponse(saved);
+        Liability liability = new Liability();
+        liability.setUser(user);
+        liability.setCreditor(request.creditor());
+        liability.setCategory(request.category());
+        liability.setCurrency(Currency.getInstance(request.currency()));
+        liability.setOriginalAmount(request.originalAmount());
+        liability.setOutstandingAmount(request.outstandingAmount());
+        liability.setOutstandingAmountUpdatedAt(Instant.now());
+        liability.setSecured(request.isSecured());
+        liability.setStartDate(request.startDate());
+        liability.setMaturityDate(request.maturityDate());
+        return toResponse(liabilityRepository.save(liability));
     }
 
     @Transactional
     public LiabilityResponse update(UUID id, UpdateLiabilityRequest request, UUID userId) {
         Liability liability = findLiability(id, userId);
         if (request.creditor() != null && !request.creditor().isBlank()) liability.setCreditor(request.creditor());
-        if (request.dueDate() != null) liability.setDueDate(request.dueDate());
-        liability.setDescription(request.description());
+        if (request.category() != null) liability.setCategory(request.category());
+        if (request.currency() != null && !request.currency().isBlank()) {
+            liability.setCurrency(Currency.getInstance(request.currency()));
+        }
+        if (request.originalAmount() != null) liability.setOriginalAmount(request.originalAmount());
+        if (request.outstandingAmount() != null
+                && liability.getOutstandingAmount().compareTo(request.outstandingAmount()) != 0) {
+            liability.setOutstandingAmount(request.outstandingAmount());
+            liability.setOutstandingAmountUpdatedAt(Instant.now());
+        }
+        if (request.isSecured() != null) liability.setSecured(request.isSecured());
+        if (request.startDate() != null) liability.setStartDate(request.startDate());
+        if (request.maturityDate() != null) liability.setMaturityDate(request.maturityDate());
         return toResponse(liability);
     }
 
@@ -63,36 +77,37 @@ public class LiabilityService {
     public Page<LiabilitySearchResponse> search(LiabilitySearchFilter filters, UUID userId, Pageable pageable) {
         Specification<Liability> specification = Specification.allOf(
                 LiabilitySpecification.belongsTo(userId),
-                LiabilitySpecification.nameContainsAsset(filters.assetName()),
                 LiabilitySpecification.nameContainsCreditor(filters.creditor()),
-                LiabilitySpecification.dueDateFrom(filters.minDueDate()),
-                LiabilitySpecification.dueDateTo(filters.maxDueDate()),
-                LiabilitySpecification.nameContainsDescription(filters.description()),
+                LiabilitySpecification.categoryIs(filters.category()),
                 LiabilitySpecification.currencyIs(filters.currency()),
-                LiabilitySpecification.currentValueFrom(filters.minValue()),
-                LiabilitySpecification.currentValueTo(filters.maxValue()),
-                LiabilitySpecification.isNotDeleted()
+                LiabilitySpecification.originalAmountFrom(filters.minOriginalAmount()),
+                LiabilitySpecification.originalAmountTo(filters.maxOriginalAmount()),
+                LiabilitySpecification.outstandingAmountFrom(filters.minOutstandingAmount()),
+                LiabilitySpecification.outstandingAmountTo(filters.maxOutstandingAmount()),
+                LiabilitySpecification.startDateFrom(filters.minStartDate()),
+                LiabilitySpecification.startDateTo(filters.maxStartDate()),
+                LiabilitySpecification.maturityDateFrom(filters.minMaturityDate()),
+                LiabilitySpecification.maturityDateTo(filters.maxMaturityDate()),
+                LiabilitySpecification.securedIs(filters.isSecured())
         );
         return liabilityRepository.findAll(specification, pageable).map(this::toSearchResponse);
     }
 
     private LiabilityResponse toResponse(Liability liability) {
-        Assets asset = liability.getAssets();
         return new LiabilityResponse(
-                liability.getId(), asset.getId(), asset.getName(), asset.getAcquisition().getName(),
-                asset.getAssetCategory().getAssetType().getName(), asset.getAssetCategory().getName(),
-                liability.getCreditor(), liability.getDueDate(), liability.getDescription(),
-                asset.getCurrency(), asset.getCurrentValue(), asset.getCurrentValueUpdatedAt(),
-                assetDocumentService.getDocumentByAssetId(asset.getId()),
+                liability.getId(), liability.getCreditor(), liability.getCategory(), liability.getCurrency(),
+                liability.getOriginalAmount(), liability.getOutstandingAmount(),
+                liability.getOutstandingAmountUpdatedAt(), liability.isSecured(),
+                liability.getStartDate(), liability.getMaturityDate(),
                 liability.getCreatedAt(), liability.getUpdatedAt()
         );
     }
 
     private LiabilitySearchResponse toSearchResponse(Liability liability) {
-        Assets asset = liability.getAssets();
         return new LiabilitySearchResponse(
-                liability.getId(), asset.getId(), asset.getName(), liability.getCreditor(),
-                liability.getDueDate(), asset.getCurrency(), asset.getCurrentValue()
+                liability.getId(), liability.getCreditor(), liability.getCategory(), liability.getCurrency(),
+                liability.getOriginalAmount(), liability.getOutstandingAmount(), liability.isSecured(),
+                liability.getStartDate(), liability.getMaturityDate()
         );
     }
 }

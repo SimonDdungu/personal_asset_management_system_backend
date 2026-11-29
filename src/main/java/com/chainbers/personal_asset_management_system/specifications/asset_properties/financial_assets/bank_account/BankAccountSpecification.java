@@ -34,14 +34,6 @@ public class BankAccountSpecification {
         return (root, query, cb) -> maxInterestRate == null ? null : cb.lessThanOrEqualTo(root.get("interestRate"), maxInterestRate);
     }
 
-    public static Specification<BankAccount> previousBalanceFrom(BigDecimal minPreviousBalance) {
-        return (root, query, cb) -> minPreviousBalance == null ? null : cb.greaterThanOrEqualTo(root.get("previousBalance"), minPreviousBalance);
-    }
-
-    public static Specification<BankAccount> previousBalanceTo(BigDecimal maxPreviousBalance) {
-        return (root, query, cb) -> maxPreviousBalance == null ? null : cb.lessThanOrEqualTo(root.get("previousBalance"), maxPreviousBalance);
-    }
-
     public static Specification<BankAccount> currentValueFrom(BigDecimal minValue) {
         return (root, query, cb) -> minValue == null ? null : cb.greaterThanOrEqualTo(root.get("assets").get("currentValue"), minValue);
     }

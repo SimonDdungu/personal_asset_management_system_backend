@@ -21,9 +21,6 @@ public record CreateFurnitureRequest(
         String brand,
 
         @Size(max = 255, message = "Material exceeds limit.")
-        String material,
-
-        @Size(max = 255, message = "Description exceeds limit.")
-        String description
+        String material
 ) {
 }

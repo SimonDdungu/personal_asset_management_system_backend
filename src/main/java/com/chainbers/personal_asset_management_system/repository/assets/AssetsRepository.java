@@ -35,7 +35,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     select count(a)
     from Assets a
     where a.user.id = :userId
-      and a.assetType.name = 'Physical Assets'
+      and a.assetCategory.assetType.name = 'Physical Assets'
       and a.deletedAt is null
     """)
     long totalPhysicalAssetsCount(@Param("userId") UUID userId);
@@ -44,7 +44,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     select count(a)
     from Assets a
     where a.user.id = :userId
-      and a.assetType.name = 'Financial Assets'
+      and a.assetCategory.assetType.name = 'Financial Assets'
       and a.deletedAt is null
     """)
     long totalFinancialAssetsCount(@Param("userId") UUID userId);
@@ -62,7 +62,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     from Assets a
     where a.user.id = :userId
       and a.deletedAt is null
-      and a.assetType.name = 'Physical Assets'
+      and a.assetCategory.assetType.name = 'Physical Assets'
     group by a.currency
     """)
     List<CurrencyTotal> sumPhysicalAssetsByCurrency(@Param("userId") UUID userId);
@@ -72,7 +72,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     from Assets a
     where a.user.id = :userId
       and a.deletedAt is null
-      and a.assetType.name = 'Financial Assets'
+      and a.assetCategory.assetType.name = 'Financial Assets'
     group by a.currency
     """)
     List<CurrencyTotal> sumFinancialAssetsByCurrency(@Param("userId") UUID userId);
@@ -91,7 +91,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     select c.name as category, sum(a.currentValue) as total
     from Assets a join a.assetCategory c
     where a.user.id = :userId
-      and a.assetType.name = 'Physical Assets'
+      and a.assetCategory.assetType.name = 'Physical Assets'
       and a.currency = :currency
       and a.deletedAt is null
     group by c.id, c.name
@@ -104,7 +104,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     select c.name as category, sum(a.currentValue) as total
     from Assets a join a.assetCategory c
     where a.user.id = :userId
-      and a.assetType.name = 'Financial Assets'
+      and a.assetCategory.assetType.name = 'Financial Assets'
       and a.currency = :currency
       and a.deletedAt is null
     group by c.id, c.name
@@ -129,7 +129,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     select c.name as category, a.currency as currency, count(a) as count
     from Assets a join a.assetCategory c
     where a.user.id = :userId
-      and a.assetType.name = 'Physical Assets'
+      and a.assetCategory.assetType.name = 'Physical Assets'
       and a.currency = :currency
       and a.deletedAt is null
     group by c.id, c.name, a.currency
@@ -142,7 +142,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     select c.name as category, a.currency as currency, count(a) as count
     from Assets a join a.assetCategory c
     where a.user.id = :userId
-      and a.assetType.name = 'Financial Assets'
+      and a.assetCategory.assetType.name = 'Financial Assets'
       and a.currency = :currency
       and a.deletedAt is null
     group by c.id, c.name, a.currency
@@ -164,7 +164,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     select a.currency as currency, avg(a.currentValue) as average
     from Assets a
     where a.user.id = :userId
-      and a.assetType.name = 'Physical Assets'
+      and a.assetCategory.assetType.name = 'Physical Assets'
       and a.deletedAt is null
     group by a.currency
     """)
@@ -174,7 +174,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     select a.currency as currency, avg(a.currentValue) as average
     from Assets a
     where a.user.id = :userId
-      and a.assetType.name = 'Financial Assets'
+      and a.assetCategory.assetType.name = 'Financial Assets'
       and a.deletedAt is null
     group by a.currency
     """)
@@ -195,7 +195,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     select a
     from Assets a
     where a.user.id = :userId
-      and a.assetType.name = 'Physical Assets'
+      and a.assetCategory.assetType.name = 'Physical Assets'
       and a.currency = :currency
       and a.deletedAt is null
     order by a.currentValue desc
@@ -207,7 +207,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     select a
     from Assets a
     where a.user.id = :userId
-      and a.assetType.name = 'Financial Assets'
+      and a.assetCategory.assetType.name = 'Financial Assets'
       and a.currency = :currency
       and a.deletedAt is null
     order by a.currentValue desc
@@ -230,7 +230,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     select a.currency as currency, sum(a.currentValue) as total
     from Assets a
     where a.user.id = :userId
-      and a.assetType.name = 'Physical Assets'
+      and a.assetCategory.assetType.name = 'Physical Assets'
       and a.createdAt >= :start
       and a.createdAt < :end
       and a.deletedAt is null
@@ -242,7 +242,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     select a.currency as currency, sum(a.currentValue) as total
     from Assets a
     where a.user.id = :userId
-      and a.assetType.name = 'Financial Assets'
+      and a.assetCategory.assetType.name = 'Financial Assets'
       and a.createdAt >= :start
       and a.createdAt < :end
       and a.deletedAt is null
@@ -273,7 +273,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     from Assets a
     join AssetValutionHistory h on h.asset = a
     where a.user.id = :userId
-      and a.assetType.name = 'Physical Assets'
+      and a.assetCategory.assetType.name = 'Physical Assets'
       and a.createdAt < :monthEnd
       and (a.deletedAt is null or a.deletedAt >= :monthEnd)
       and h.recordedAt = (
@@ -291,7 +291,7 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     from Assets a
     join AssetValutionHistory h on h.asset = a
     where a.user.id = :userId
-      and a.assetType.name = 'Financial Assets'
+      and a.assetCategory.assetType.name = 'Financial Assets'
       and a.createdAt < :monthEnd
       and (a.deletedAt is null or a.deletedAt >= :monthEnd)
       and h.recordedAt = (

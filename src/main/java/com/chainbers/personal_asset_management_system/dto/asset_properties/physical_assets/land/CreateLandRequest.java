@@ -23,9 +23,6 @@ public record CreateLandRequest(
         @Size(max = 255, message = "Address of land exceeds limit.")
         String address,
 
-        @Size(max = 255, message = "Description exceeds limit.")
-        String description,
-
         @NotBlank(message = "Plot number is required.")
         @Size(max = 255, message = "Plot number exceeds limit.")
         String plotNumber,

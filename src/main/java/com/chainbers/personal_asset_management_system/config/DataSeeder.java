@@ -110,11 +110,11 @@ public class DataSeeder implements CommandLineRunner {
     private void seedAssetCategories(){
             String[] physicalCategories = {
                     "Land",
-                    "Houses",
                     "Vehicles",
                     "Electronics",
                     "Furniture",
-                    "Real estate",
+                    "Real Estate",
+                    "Collectibles & Valuables",
                     "Machinery & Equipment",
                     "Other Physical Assets"
             };
@@ -126,7 +126,6 @@ public class DataSeeder implements CommandLineRunner {
                     "Investments",
                     "Stocks",
                     "Retirement Funds",
-                    "Loans",
                     "Liabilities",
                     "Insurance Policies",
                     "Other Financial Assets"

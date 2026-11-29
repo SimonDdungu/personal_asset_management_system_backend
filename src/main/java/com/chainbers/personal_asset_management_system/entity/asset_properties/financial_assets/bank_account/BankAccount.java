@@ -35,9 +35,6 @@ public class BankAccount {
     @Column(name = "interest_rate", precision = 5, scale = 2)
     private BigDecimal interestRate;
 
-    @Column(name = "previous_balance", nullable = false, precision = 19, scale = 2)
-    private BigDecimal previousBalance;
-
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

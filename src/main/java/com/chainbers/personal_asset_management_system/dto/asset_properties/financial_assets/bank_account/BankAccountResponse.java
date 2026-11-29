@@ -26,8 +26,6 @@ public record BankAccountResponse(
 
         BigDecimal currentBalance,
 
-        BigDecimal previousBalance,
-
         Instant currentBalanceUpdatedAt,
 
         List<AssetDocumentUploadResponse> documents,

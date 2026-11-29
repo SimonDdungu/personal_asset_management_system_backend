@@ -29,9 +29,6 @@ public class Land {
     @Column(nullable = false)
     private String address;
 
-    @Column
-    private String description;
-
     @Column(name = "plot_number", nullable = false)
     private String plotNumber;
 

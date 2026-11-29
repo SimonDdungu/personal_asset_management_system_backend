@@ -24,7 +24,7 @@ public class LandSpecification {
     public static Specification<Land> nameContainsDescription(String description) {
         return (root, query, cb) -> (description == null || description.isBlank())
                 ? null
-                : cb.like(cb.lower(root.get("description")), "%" + description.trim().toLowerCase() + "%");
+                : cb.like(cb.lower(root.get("assets").get("description")), "%" + description.trim().toLowerCase() + "%");
     }
 
     public static Specification<Land> nameContainsPlotNumber(String plotNumber) {

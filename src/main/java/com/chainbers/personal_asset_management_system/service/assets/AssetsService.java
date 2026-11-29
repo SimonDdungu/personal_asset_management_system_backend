@@ -88,11 +88,10 @@ public class AssetsService {
     @Transactional
     public Assets createEntity(CreateAssetsRequest request, UUID userId){
         Assets assets = new Assets();
+
         assets.setUser(findUser(userId));
         assets.setName(request.name());
-        assets.setAssetType(findAssetType(request.assetType()));
         assets.setAcquisition(findAcquisition(request.acquisition()));
-        assets.setAssetCategory(findCategory(request.assetCategory()));
         assets.setDescription(request.description());
         assets.setCurrency(request.currency());
         assets.setCurrentValue(request.currentValue());
@@ -402,7 +401,7 @@ public class AssetsService {
                 a.getId(),
                 a.getName(),
                 a.getDescription(),
-                a.getAssetType().getName(),
+                a.getAssetCategory().getAssetType().getName(),
                 a.getAssetCategory().getName(),
                 a.getAcquisition().getName(),
                 a.getCurrency(),

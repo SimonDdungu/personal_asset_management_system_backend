@@ -32,12 +32,7 @@ public record CreateBankAccountRequest(
         @NotNull(message = "Current Balance is required.")
         @Digits(integer = 17, fraction = 2, message = "Current balance exceeds limit.")
         @DecimalMin(value = "0.00", message = "Current balance cannot be negative.")
-        BigDecimal currentBalance,
-
-        @NotNull(message = "Previous Balance is required.")
-        @Digits(integer = 17, fraction = 2, message = "Previous balance exceeds limit.")
-        @DecimalMin(value = "0.00", message = "Previous balance cannot be negative.")
-        BigDecimal previousBalance
+        BigDecimal currentBalance
 
 ) {
 }
