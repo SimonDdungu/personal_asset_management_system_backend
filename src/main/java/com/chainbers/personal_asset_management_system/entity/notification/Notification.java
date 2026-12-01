@@ -9,8 +9,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
@@ -34,19 +32,19 @@ public class Notification {
     private User user;
 
     @Column(name = "related_entity_id", nullable = false)
-    private String RelatedEntityId;
+    private String relatedEntityId;
 
     @Column(name = "related_entity_type", nullable = false)
-    private String RelatedEntityType;
+    private String relatedEntityType;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private NotificationType type;
 
     @Column(name = "scheduled_date", nullable = false)
-    private Instant ScheduledDate;
+    private Instant scheduledDate;
 
-    @Column(name = "sent_at", nullable = false)
+    @Column(name = "sent_at")
     private Instant sentAt;
 
     @Column(name = "is_read", nullable = false)

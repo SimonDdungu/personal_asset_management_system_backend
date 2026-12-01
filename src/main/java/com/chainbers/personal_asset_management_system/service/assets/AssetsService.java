@@ -101,6 +101,7 @@ public class AssetsService {
 
         AssetValuationHistory history = new AssetValuationHistory();
         history.setAssets(savedAsset);
+        history.setCurrency(savedAsset.getCurrency());
         history.setValue(savedAsset.getCurrentValue());
 
         assetValuationHistoryRepository.save(history);
@@ -127,16 +128,24 @@ public class AssetsService {
             assets.setAssetCategory(findCategory(request.assetCategory()));
         }
 
+        boolean currencyChanged = request.currency() != null && !request.currency().equals(assets.getCurrency());
         if(request.currency() != null){
             assets.setCurrency(request.currency());
         }
 
-        if(request.currentValue() != null  && request.currentValue().compareTo(BigDecimal.ZERO) >= 0 && (assets.getCurrentValue() == null || request.currentValue().compareTo(assets.getCurrentValue()) != 0) ) {
+        boolean valueChanged = request.currentValue() != null
+                && request.currentValue().compareTo(BigDecimal.ZERO) >= 0
+                && (assets.getCurrentValue() == null || request.currentValue().compareTo(assets.getCurrentValue()) != 0);
+        if(valueChanged) {
             assets.setCurrentValue(request.currentValue());
+        }
+
+        if (valueChanged || currencyChanged) {
             assets.setCurrentValueUpdatedAt(Instant.now());
 
             AssetValuationHistory history = new AssetValuationHistory();
             history.setAssets(assets);
+            history.setCurrency(assets.getCurrency());
             history.setValue(assets.getCurrentValue());
 
             assetValuationHistoryRepository.save(history);
@@ -176,6 +185,7 @@ public class AssetsService {
             assetDocumentService.deleteUpload(upload.getId(), userId);
         }
 
+        assetValuationHistoryRepository.deleteAllByAssetsId(asset.getId());
         assetsRepository.delete(asset);
     }
 
