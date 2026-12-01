@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -24,6 +25,7 @@ public class LiabilityPaymentScheduleService {
     private final LiabilityPaymentScheduleRepository scheduleRepository;
     private final LiabilityPaymentRepository paymentRepository;
     private final LiabilityRepository liabilityRepository;
+    private final LiabilityPaymentScheduleRepository liabilityPaymentScheduleRepository;
 
     private LiabilityPaymentSchedule findSchedule(UUID id, UUID userId) {
         return scheduleRepository.findByIdAndLiabilityUserId(id, userId)
@@ -60,6 +62,11 @@ public class LiabilityPaymentScheduleService {
         if (request.active() != null) schedule.setActive(request.active());
         schedule.setUpdatedAt(Instant.now());
         return toResponse(schedule);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LiabilitySummaryResponse> getScheduledPaymentSummary(UUID userId) {
+        return liabilityPaymentScheduleRepository.summarizeScheduledPaymentsByCurrency(userId);
     }
 
     @Transactional
