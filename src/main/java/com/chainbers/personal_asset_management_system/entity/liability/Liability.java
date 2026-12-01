@@ -29,6 +29,9 @@ public class Liability {
     private User user;
 
     @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
     private String creditor;
 
     @Enumerated(EnumType.STRING)
@@ -69,6 +72,5 @@ public class Liability {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
-
 
 }
