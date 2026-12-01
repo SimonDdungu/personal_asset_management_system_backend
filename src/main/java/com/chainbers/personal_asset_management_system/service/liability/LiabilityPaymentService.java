@@ -4,9 +4,11 @@ import com.chainbers.personal_asset_management_system.dto.liability.*;
 import com.chainbers.personal_asset_management_system.entity.liability.Liability;
 import com.chainbers.personal_asset_management_system.entity.liability.LiabilityPayment;
 import com.chainbers.personal_asset_management_system.entity.liability.LiabilityPaymentSchedule;
+import com.chainbers.personal_asset_management_system.entity.liability.LiabilityValuationHistory;
 import com.chainbers.personal_asset_management_system.repository.liability.LiabilityPaymentRepository;
 import com.chainbers.personal_asset_management_system.repository.liability.LiabilityPaymentScheduleRepository;
 import com.chainbers.personal_asset_management_system.repository.liability.LiabilityRepository;
+import com.chainbers.personal_asset_management_system.repository.liability.LiabilityValuationHistoryRepository;
 import com.chainbers.personal_asset_management_system.specifications.liability.LiabilityPaymentSpecification;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +18,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -24,6 +27,7 @@ public class LiabilityPaymentService {
     private final LiabilityPaymentRepository paymentRepository;
     private final LiabilityPaymentScheduleRepository scheduleRepository;
     private final LiabilityRepository liabilityRepository;
+    private final LiabilityValuationHistoryRepository liabilityValuationHistoryRepository;
 
     private LiabilityPayment findPayment(UUID id, UUID userId) {
         return paymentRepository.findByIdAndLiabilityUserId(id, userId)
@@ -43,19 +47,40 @@ public class LiabilityPaymentService {
     @Transactional
     public LiabilityPaymentResponse create(CreateLiabilityPaymentRequest request, UUID userId) {
         Liability liability = findLiability(request.liabilityId(), userId);
+
+        if (request.amountPaid().compareTo(liability.getOutstandingAmount()) > 0) {
+            throw new IllegalArgumentException("Payment amount cannot exceed the outstanding balance");
+        }
+
         LiabilityPaymentSchedule schedule = null;
         if (request.paymentScheduleId() != null) {
             schedule = scheduleRepository.findByIdAndLiabilityUserId(request.paymentScheduleId(), userId)
                     .filter(found -> found.getLiability().getId().equals(liability.getId()))
                     .orElseThrow(() -> new EntityNotFoundException("Liability payment schedule not found: " + request.paymentScheduleId()));
         }
+
         LiabilityPayment payment = new LiabilityPayment();
         payment.setLiability(liability);
         payment.setPaymentSchedule(schedule);
         payment.setAmountPaid(request.amountPaid());
         payment.setPaymentDate(request.paymentDate());
         payment.setReference(request.reference());
-        return toResponse(paymentRepository.save(payment));
+
+        LiabilityPayment savedPayment = paymentRepository.save(payment);
+
+        liability.setOutstandingAmount(liability.getOutstandingAmount().subtract(request.amountPaid()));
+        liability.setOutstandingAmountUpdatedAt(Instant.now());
+
+        liabilityRepository.save(liability);
+
+        LiabilityValuationHistory history = new LiabilityValuationHistory();
+        history.setLiability(liability);
+        history.setOutstandingAmount(liability.getOutstandingAmount());
+        history.setCurrency(liability.getCurrency());
+
+        liabilityValuationHistoryRepository.save(history);
+
+        return toResponse(savedPayment);
     }
 
     @Transactional
