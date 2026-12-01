@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -22,6 +23,11 @@ public class LiabilityPaymentScheduleController {
     @GetMapping("/{id}")
     public LiabilityPaymentScheduleResponse getById(@PathVariable UUID id, @AuthenticationPrincipal User user) {
         return scheduleService.getById(id, user.getId());
+    }
+
+    @GetMapping("/total")
+    public List<LiabilitySummaryResponse> getTotalScheduledPayments(@PathVariable UUID id, @AuthenticationPrincipal User user) {
+        return scheduleService.getScheduledPaymentSummary(user.getId());
     }
 
     @PostMapping

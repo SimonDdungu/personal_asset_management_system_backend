@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -22,6 +23,11 @@ public class LiabilityCollateralController {
     @GetMapping("/{id}")
     public LiabilityCollateralResponse getById(@PathVariable UUID id, @AuthenticationPrincipal User user) {
         return collateralService.getById(id, user.getId());
+    }
+
+    @GetMapping("/total-estimate")
+    public List<LiabilitySummaryResponse> getCollateralSummary(@AuthenticationPrincipal User user) {
+        return collateralService.getCollateralSummary(user.getId());
     }
 
     @PostMapping
