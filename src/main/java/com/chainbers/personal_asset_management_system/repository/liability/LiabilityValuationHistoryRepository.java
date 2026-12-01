@@ -17,7 +17,6 @@ public interface LiabilityValuationHistoryRepository extends JpaRepository<Liabi
     join LiabilityValuationHistory h on h.liability = l
     where l.user.id = :userId
       and l.createdAt < :monthEnd
-      and (l.deletedAt is null or l.deletedAt >= :monthEnd)
       and h.recordedAt = (
           select max(h2.recordedAt)
           from LiabilityValuationHistory h2

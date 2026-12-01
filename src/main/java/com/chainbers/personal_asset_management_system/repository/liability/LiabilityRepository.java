@@ -26,11 +26,7 @@ public interface LiabilityRepository extends JpaRepository<Liability, UUID>, Jpa
     List<CurrencyTotal> sumOutstandingByCurrency(@Param("userId") UUID userId);
 
     @Query("""
-    select new com.yourpackage.LiabilitySummary(
-        l.currency,
-        sum(l.outstandingAmount),
-        count(l)
-    )
+    select l.currency as currency, sum(l.outstandingAmount) as total, count(l) as count
     from Liability l
     where l.user.id = :userId
     group by l.currency
