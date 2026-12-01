@@ -73,21 +73,38 @@ public class LiabilityService {
     @Transactional
     public LiabilityResponse update(UUID id, UpdateLiabilityRequest request, UUID userId) {
         Liability liability = findLiability(id, userId);
+
         if (request.creditor() != null && !request.creditor().isBlank()) liability.setCreditor(request.creditor());
         if (request.category() != null) liability.setCategory(request.category());
-        if (request.currency() != null) liability.setCurrency(request.currency());
+
         if (request.originalAmount() != null
                 && request.originalAmount().compareTo(BigDecimal.ZERO) >= 0
                 && request.originalAmount().compareTo(liability.getOriginalAmount()) != 0) {
             liability.setOriginalAmount(request.originalAmount());
         }
-        boolean outstandingAmountChanged = request.outstandingAmount() != null
-                && request.outstandingAmount().compareTo(BigDecimal.ZERO) >= 0
+        boolean currencyChanged = request.currency() != null && !request.currency().equals(liability.getCurrency());
+        if (currencyChanged) {
+            liability.setCurrency(request.currency());
+        }
+
+        boolean outstandingAmountChanged = request.outstandingAmount() != null && request.outstandingAmount().compareTo(BigDecimal.ZERO) >= 0
                 && request.outstandingAmount().compareTo(liability.getOutstandingAmount()) != 0;
+
         if (outstandingAmountChanged) {
             liability.setOutstandingAmount(request.outstandingAmount());
-            liability.setOutstandingAmountUpdatedAt(Instant.now());
         }
+
+        if(currencyChanged || outstandingAmountChanged) {
+            liability.setOutstandingAmountUpdatedAt(Instant.now());
+
+            LiabilityValuationHistory history = new LiabilityValuationHistory();
+            history.setLiability(liability);
+            history.setOutstandingAmount(liability.getOutstandingAmount());
+            history.setCurrency(liability.getCurrency());
+            history.setRecordedAt(Instant.now());
+            liabilityValuationHistoryRepository.save(history);
+        }
+
         if (request.secured() != null) liability.setSecured(request.secured());
         if (request.interestRate() != null
                 && request.interestRate().compareTo(BigDecimal.ZERO) >= 0

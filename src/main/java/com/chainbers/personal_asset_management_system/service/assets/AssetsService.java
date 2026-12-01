@@ -129,7 +129,7 @@ public class AssetsService {
         }
 
         boolean currencyChanged = request.currency() != null && !request.currency().equals(assets.getCurrency());
-        if(request.currency() != null){
+        if(currencyChanged){
             assets.setCurrency(request.currency());
         }
 
