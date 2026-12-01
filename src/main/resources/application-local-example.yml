@@ -4,13 +4,18 @@ spring:
     username: your_actual_username
     password: your_actual_password
 
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 10MB
+
   mvc:
     servlet:
-      path: /api
+      path: /api/v1
 
 app:
   jwt:
-    secret: s2uoCW8GpC0K9/Hq0fJfNT7IRGxRiMZK8TzOxR0N7Lg=  #${JWT_SECRET}
+    secret: yourRandomSecretsaj@/ekjkjfs#9=  #${JWT_SECRET}
     expiration-ms: 3600000        # 1 hour
   cookie:
     name: access_token
@@ -19,7 +24,16 @@ app:
   cors:
     allowed-origins: http://localhost:3000
 
+  seeder:
+    user-id: "seeding-local-user-id-here"
+
 supabase:
   url: https://{PROJECT_ID}.supabase.co
   service-key: { Your Supabase Service Key }
   bucket: { Your bucket }
+
+logging:
+  level:
+    org.springframework.security: TRACE
+    org.springframework.web: DEBUG
+    org.springframework.validation: TRACE
