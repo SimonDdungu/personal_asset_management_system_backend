@@ -2,6 +2,8 @@ package com.chainbers.personal_asset_management_system.controller.auth;
 
 import com.chainbers.personal_asset_management_system.auth.JwtAuthenticationFilter;
 import com.chainbers.personal_asset_management_system.auth.JwtService;
+import com.chainbers.personal_asset_management_system.auth.RefreshTokenService;
+import com.chainbers.personal_asset_management_system.auth.TokenResponse;
 import com.chainbers.personal_asset_management_system.dto.user.CreateUserRequest;
 import com.chainbers.personal_asset_management_system.dto.user.LoginRequest;
 import com.chainbers.personal_asset_management_system.dto.user.UserResponse;
@@ -13,6 +15,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
     private final AuthService authService;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     @Value("${app.jwt.cookie-secure:false}")
     private boolean cookieSecure;
@@ -33,7 +37,7 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(@Valid @RequestBody CreateUserRequest request,  HttpServletResponse response) {
         User user = authService.register(request);
-        String token = jwtService.generateToken(user);
+        TokenResponse token = refreshTokenService.createTokens(user);
         authService.setAuthCookie(response, token);
 
         return new UserResponse(
@@ -49,8 +53,8 @@ public class AuthController {
     @PostMapping("/login")
     public UserResponse login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
         User user = authService.login(request);
-        String token = jwtService.generateToken(user);
-        authService.setAuthCookie(response, token);
+        TokenResponse tokens = refreshTokenService.createTokens(user);
+        authService.setAuthCookie(response, tokens);
 
         return new UserResponse(
             user.getFirstName(),
@@ -77,5 +81,25 @@ public class AuthController {
                 user.getPhoneNumber(),
                 user.getGender()
         );
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refresh(
+            @CookieValue(
+                    value = "refresh_token",
+                    required = false
+            ) String refreshToken,
+            HttpServletResponse response
+    ) {
+
+        if (refreshToken == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        TokenResponse tokens = refreshTokenService.refresh(refreshToken);
+
+        authService.setAuthCookie(response, tokens);
+
+        return ResponseEntity.ok().build();
     }
 }

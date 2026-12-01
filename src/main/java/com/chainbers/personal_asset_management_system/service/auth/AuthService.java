@@ -1,6 +1,7 @@
 package com.chainbers.personal_asset_management_system.service.auth;
 
 import com.chainbers.personal_asset_management_system.auth.JwtService;
+import com.chainbers.personal_asset_management_system.auth.TokenResponse;
 import com.chainbers.personal_asset_management_system.dto.user.CreateUserRequest;
 import com.chainbers.personal_asset_management_system.dto.user.LoginRequest;
 import com.chainbers.personal_asset_management_system.entity.user.User;
@@ -15,6 +16,8 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.time.Duration;
 
 @Service
 @RequiredArgsConstructor
@@ -64,16 +67,38 @@ public class AuthService {
         return user;
     }
 
-    public void setAuthCookie(HttpServletResponse response, String token) {
-        ResponseCookie cookie = ResponseCookie.from(cookieName, token)
+    public void setAuthCookie(
+            HttpServletResponse response,
+            TokenResponse tokens
+    ) {
+
+        ResponseCookie accessCookie = ResponseCookie
+                .from("access_token", tokens.accessToken())
                 .httpOnly(true)
-                .secure(cookieSecure)
+                .secure(true)
+                .sameSite("None")
                 .path("/")
-                .maxAge(expirationMs / 1000)
-                .sameSite(sameSite)
+                .maxAge(Duration.ofMinutes(15))
                 .build();
 
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        ResponseCookie refreshCookie = ResponseCookie
+                .from("refresh_token", tokens.refreshToken())
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("None")
+                .path("/auth/refresh")
+                .maxAge(Duration.ofDays(30))
+                .build();
+
+        response.addHeader(
+                HttpHeaders.SET_COOKIE,
+                accessCookie.toString()
+        );
+
+        response.addHeader(
+                HttpHeaders.SET_COOKIE,
+                refreshCookie.toString()
+        );
     }
 
     public void clearAuthCookie(HttpServletResponse response) {

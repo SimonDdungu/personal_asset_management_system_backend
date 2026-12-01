@@ -1,5 +1,6 @@
 package com.chainbers.personal_asset_management_system.auth;
 
+import com.chainbers.personal_asset_management_system.repository.tokens.TokenBlacklistRepository;
 import com.chainbers.personal_asset_management_system.repository.user.UserRepository;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -21,30 +22,49 @@ import java.util.UUID;
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
     public static final String COOKIE_NAME = "access_token";
 
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final TokenBlacklistRepository blacklistRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
+
             String token = extractToken(request);
 
             if (token != null) {
                 try {
+
                     if (jwtService.isValid(token)) {
+
+                        String jti = jwtService.extractJti(token);
+
+                        if (blacklistRepository.existsByJti(jti)) {
+                            SecurityContextHolder.clearContext();
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            return;
+                        }
+
                         UUID userId = jwtService.extractUserId(token);
 
                         userRepository.findById(userId).ifPresent(user -> {
-                            var authentication = new UsernamePasswordAuthenticationToken(user, null,
+
+                            var authentication =
+                                    new UsernamePasswordAuthenticationToken(
+                                            user,
+                                            null,
                                             List.of(new SimpleGrantedAuthority("ROLE_USER"))
                                     );
 
-                            SecurityContextHolder.getContext().setAuthentication(authentication);
+                            SecurityContextHolder.getContext()
+                                    .setAuthentication(authentication);
                         });
                     }
+
                 } catch (JwtException | IllegalArgumentException exception) {
                     SecurityContextHolder.clearContext();
                 }
@@ -55,12 +75,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private String extractToken(HttpServletRequest request) {
+
         Cookie[] cookies = request.getCookies();
 
         if (cookies == null) return null;
 
         for (Cookie cookie : cookies) {
-            if (COOKIE_NAME.equals(cookie.getName())) return cookie.getValue();
+            if (COOKIE_NAME.equals(cookie.getName())) {
+                return cookie.getValue();
+            }
         }
 
         return null;
