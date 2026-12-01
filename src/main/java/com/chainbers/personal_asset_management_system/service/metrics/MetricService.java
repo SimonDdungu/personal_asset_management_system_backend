@@ -2,8 +2,10 @@ package com.chainbers.personal_asset_management_system.service.metrics;
 
 
 import com.chainbers.personal_asset_management_system.dto.metrics.*;
+import com.chainbers.personal_asset_management_system.repository.assets.AssetValuationHistoryRepository;
 import com.chainbers.personal_asset_management_system.repository.assets.AssetsRepository;
 
+import com.chainbers.personal_asset_management_system.repository.liability.LiabilityValuationHistoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +19,7 @@ import java.util.function.Function;
 @RequiredArgsConstructor
 public class MetricService {
     private final AssetsRepository assetsRepository;
+    private final LiabilityValuationHistoryRepository liabilityValuationHistoryRepository;
 
 
     @Transactional(readOnly = true)
@@ -99,6 +102,41 @@ public class MetricService {
                 monthEnd -> assetsRepository.financialPortfolioValueAtMonthEnd(userId, monthEnd)
         );
     }
+
+    private List<CurrencyTotal> netWorthAtMonthEnd(UUID userId, Instant monthEnd) {
+        List<CurrencyTotal> assets = assetsRepository.portfolioValueAtMonthEnd(userId, monthEnd);
+
+        List<CurrencyTotal> liabilities = liabilityValuationHistoryRepository.outstandingAtMonthEnd(userId, monthEnd);
+
+        Map<Currency, BigDecimal> totals = new HashMap<>();
+
+        for (CurrencyTotal asset : assets) {
+            totals.merge(asset.currency(), asset.total(), BigDecimal::add);
+        }
+
+        for (CurrencyTotal liability : liabilities) {
+            totals.merge(liability.currency(), liability.total().negate(), BigDecimal::add);
+        }
+
+        return totals.entrySet().stream()
+                .map(entry -> new CurrencyTotal(entry.getKey(), entry.getValue()))
+                .toList();
+    }
+
+    public List<PortfolioMonthlyTrends> getNetWorthTrend(UUID userId, int year) {
+        return buildPortfolioTrend(userId, year, monthEnd -> netWorthAtMonthEnd(userId, monthEnd));
+    }
+
+    @Transactional(readOnly = true)
+    public List<PortfolioMonthlyTrends> getLiabilityTrend(UUID userId, int year) {
+        return buildPortfolioTrend(
+                userId,
+                year,
+                monthEnd -> liabilityValuationHistoryRepository.outstandingAtMonthEnd(userId, monthEnd)
+        );
+    }
+
+
 
 
     private List<PortfolioMonthlyTrends> buildPortfolioTrend(UUID userId, int year, Function<Instant, List<CurrencyTotal>> query) {

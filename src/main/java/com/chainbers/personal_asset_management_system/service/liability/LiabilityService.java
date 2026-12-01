@@ -2,6 +2,7 @@ package com.chainbers.personal_asset_management_system.service.liability;
 
 import com.chainbers.personal_asset_management_system.dto.liability.*;
 import com.chainbers.personal_asset_management_system.dto.metrics.CurrencyTotal;
+import com.chainbers.personal_asset_management_system.dto.metrics.PortfolioMonthlyTrends;
 import com.chainbers.personal_asset_management_system.entity.liability.Liability;
 import com.chainbers.personal_asset_management_system.entity.liability.LiabilityValuationHistory;
 import com.chainbers.personal_asset_management_system.entity.user.User;
@@ -20,6 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.Year;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.*;
 
 @Service
