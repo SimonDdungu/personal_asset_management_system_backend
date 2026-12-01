@@ -92,6 +92,7 @@ public class AssetsService {
         assets.setUser(findUser(userId));
         assets.setName(request.name());
         assets.setAcquisition(findAcquisition(request.acquisition()));
+        assets.setAssetCategory(findCategory(request.assetCategory()));
         assets.setDescription(request.description());
         assets.setCurrency(request.currency());
         assets.setCurrentValue(request.currentValue());
