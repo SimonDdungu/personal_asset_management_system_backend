@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -61,6 +62,11 @@ public class LiabilityCollateralService {
             collateral.setEstimatedValue(request.estimatedValue());
         }
         return toResponse(collateral);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LiabilitySummaryResponse> getCollateralSummary(UUID userId) {
+        return collateralRepository.summarizeCollateralByCurrency(userId);
     }
 
     @Transactional
