@@ -14,6 +14,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -59,13 +60,24 @@ public class LiabilityService {
         if (request.creditor() != null && !request.creditor().isBlank()) liability.setCreditor(request.creditor());
         if (request.category() != null) liability.setCategory(request.category());
         if (request.currency() != null) liability.setCurrency(request.currency());
-        if (request.originalAmount() != null) liability.setOriginalAmount(request.originalAmount());
-        if (request.outstandingAmount() != null) {
+        if (request.originalAmount() != null
+                && request.originalAmount().compareTo(BigDecimal.ZERO) >= 0
+                && request.originalAmount().compareTo(liability.getOriginalAmount()) != 0) {
+            liability.setOriginalAmount(request.originalAmount());
+        }
+        boolean outstandingAmountChanged = request.outstandingAmount() != null
+                && request.outstandingAmount().compareTo(BigDecimal.ZERO) >= 0
+                && request.outstandingAmount().compareTo(liability.getOutstandingAmount()) != 0;
+        if (outstandingAmountChanged) {
             liability.setOutstandingAmount(request.outstandingAmount());
             liability.setOutstandingAmountUpdatedAt(Instant.now());
         }
         if (request.secured() != null) liability.setSecured(request.secured());
-        if (request.interestRate() != null) liability.setInterestRate(request.interestRate());
+        if (request.interestRate() != null
+                && request.interestRate().compareTo(BigDecimal.ZERO) >= 0
+                && request.interestRate().compareTo(new BigDecimal("100.00")) <= 0) {
+            liability.setInterestRate(request.interestRate());
+        }
         if (request.startDate() != null) liability.setStartDate(request.startDate());
         if (request.maturityDate() != null) liability.setMaturityDate(request.maturityDate());
         if (request.description() != null) liability.setDescription(request.description());

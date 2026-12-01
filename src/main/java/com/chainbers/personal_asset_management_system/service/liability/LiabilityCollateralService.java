@@ -14,6 +14,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Service
@@ -54,7 +55,11 @@ public class LiabilityCollateralService {
         if (request.name() != null && !request.name().isBlank()) collateral.setName(request.name());
         if (request.description() != null) collateral.setDescription(request.description());
         if (request.currency() != null) collateral.setCurrency(request.currency());
-        if (request.estimatedValue() != null) collateral.setEstimatedValue(request.estimatedValue());
+        if (request.estimatedValue() != null
+                && request.estimatedValue().compareTo(BigDecimal.ZERO) >= 0
+                && request.estimatedValue().compareTo(collateral.getEstimatedValue()) != 0) {
+            collateral.setEstimatedValue(request.estimatedValue());
+        }
         return toResponse(collateral);
     }
 
