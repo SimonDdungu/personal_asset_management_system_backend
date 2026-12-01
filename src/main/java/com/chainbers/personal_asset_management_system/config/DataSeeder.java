@@ -1,5 +1,9 @@
 package com.chainbers.personal_asset_management_system.config;
 
+import com.chainbers.personal_asset_management_system.config.data_seeds.assets.AcquisitionSeeder;
+import com.chainbers.personal_asset_management_system.config.data_seeds.assets.AssetCategorySeeder;
+import com.chainbers.personal_asset_management_system.config.data_seeds.assets.AssetDocumentTypeSeeder;
+import com.chainbers.personal_asset_management_system.config.data_seeds.assets.AssetTypeSeeder;
 import com.chainbers.personal_asset_management_system.entity.asset_files.documents.AssetDocumentType;
 import com.chainbers.personal_asset_management_system.entity.assets.Acquisition;
 import com.chainbers.personal_asset_management_system.entity.assets.AssetCategory;
@@ -18,121 +22,18 @@ import org.springframework.context.annotation.Configuration;
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
 
-    private final AcquisitionRepository acquisitionRepository;
-    private final AssetTypeRepository assetTypeRepository;
-    private final AssetCategoryRepository assetCategoryRepository;
-    private final AssetDocumentTypeRepository assetDocumentTypeRepository;
+    private final AcquisitionSeeder acquisitionSeeder;
+    private final AssetTypeSeeder assetTypeSeeder;
+    private final AssetCategorySeeder assetCategorySeeder;
+    private final AssetDocumentTypeSeeder assetDocumentTypeSeeder;
 
     @Override
     @Transactional
     public void run(String... args) {
-        seedAcquisitions();
-        seedAssetTypes();
-        seedAssetCategories();
-        seedDocumentTypes();
-    }
-
-    private void seedAcquisitions() {
-        String[] acquisitions = {
-                "Purchased",
-                "Built",
-                "Created",
-                "Inherited",
-                "Gifted",
-                "Other"
-        };
-
-        for (String name : acquisitions) {
-            if (!acquisitionRepository.existsByName(name)) {
-                Acquisition acquisition = new Acquisition();
-                acquisition.setName(name);
-                acquisitionRepository.save(acquisition);
-            }
-        }
-    }
-
-    private void seedDocumentTypes() {
-        String[] documentTypes = {
-                "Receipt",
-                "Proof of Ownership",
-                "Purchase Document",
-                "Transaction Document",
-                "User Manual",
-                "Contract",
-                "Report",
-                "Invoice",
-                "Record",
-                "Financial Statement",
-                "Ledger",
-                "Journal",
-                "Appraisal",
-                "Other"
-        };
-
-        for (String documentType : documentTypes) {
-            if (!assetDocumentTypeRepository.existsByName(documentType)) {
-                AssetDocumentType assetDocumentType = new AssetDocumentType();
-                assetDocumentType.setName(documentType);
-                assetDocumentTypeRepository.save(assetDocumentType);
-            }
-        }
-    }
-
-
-    private void seedAssetTypes() {
-        String[] assetTypes = {"Physical Assets", "Financial Assets"};
-
-        for (String name : assetTypes) {
-            if (assetTypeRepository.findByName(name).isEmpty()) {
-                AssetType assetType = new AssetType();
-                assetType.setName(name);
-                assetTypeRepository.save(assetType);
-            }
-        }
-    }
-
-    private void seedCategories(String assetTypeName, String[] categories) {
-        AssetType assetType = assetTypeRepository.findByName(assetTypeName)
-                .orElseThrow(() -> new EntityNotFoundException("Asset type not found: " + assetTypeName));
-
-        for (String name : categories) {
-            if (assetCategoryRepository.findByNameAndAssetType(name, assetType).isEmpty()) {
-
-                AssetCategory category = new AssetCategory();
-                category.setName(name);
-                category.setAssetType(assetType);
-
-                assetCategoryRepository.save(category);
-            }
-        }
-    }
-
-    private void seedAssetCategories(){
-            String[] physicalCategories = {
-                    "Land",
-                    "Vehicles",
-                    "Electronics",
-                    "Furniture",
-                    "Real Estate",
-                    "Collectibles & Valuables",
-                    "Machinery & Equipment",
-                    "Other Physical Assets"
-            };
-
-            String[] financialCategories = {
-                    "Bank Accounts",
-                    "Cash",
-                    "Savings",
-                    "Investments",
-                    "Stocks",
-                    "Retirement Funds",
-                    "Liabilities",
-                    "Insurance Policies",
-                    "Other Financial Assets"
-            };
-
-            seedCategories("Physical Assets", physicalCategories);
-            seedCategories("Financial Assets", financialCategories);
+        acquisitionSeeder.seedAcquisitions();
+        assetTypeSeeder.seedAssetTypes();
+        assetCategorySeeder.seedAssetCategories();
+        assetDocumentTypeSeeder.seedDocumentTypes();
     }
 
 }

@@ -7,10 +7,10 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class AcquistionSeeder {
+public class AcquisitionSeeder {
     private final AcquisitionRepository acquisitionRepository;
 
-    private void seedAcquisitions() {
+    public void seedAcquisitions() {
         String[] acquisitions = {
                 "Purchased",
                 "Built",
