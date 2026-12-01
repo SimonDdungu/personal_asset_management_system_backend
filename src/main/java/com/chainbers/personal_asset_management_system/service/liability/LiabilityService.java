@@ -4,6 +4,7 @@ import com.chainbers.personal_asset_management_system.dto.liability.*;
 import com.chainbers.personal_asset_management_system.dto.metrics.CurrencyTotal;
 import com.chainbers.personal_asset_management_system.entity.liability.Liability;
 import com.chainbers.personal_asset_management_system.entity.user.User;
+import com.chainbers.personal_asset_management_system.repository.assets.AssetsRepository;
 import com.chainbers.personal_asset_management_system.repository.liability.LiabilityRepository;
 import com.chainbers.personal_asset_management_system.repository.user.UserRepository;
 import com.chainbers.personal_asset_management_system.specifications.liability.LiabilitySpecification;
@@ -17,13 +18,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
 public class LiabilityService {
     private final LiabilityRepository liabilityRepository;
+    private final AssetsRepository assetsRepository;
     private final UserRepository userRepository;
 
     private Liability findLiability(UUID id, UUID userId) {
@@ -92,6 +93,31 @@ public class LiabilityService {
 
     public List<LiabilitySummaryResponse> getLiabilitySummary(UUID userId) {
         return liabilityRepository.summarizeByCurrency(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, List<LiabilityLargestResponse>> getTopLiabilities(UUID userId) {
+        Map<String, List<LiabilityLargestResponse>> result = new LinkedHashMap<>();
+
+        for (LiabilitySummaryResponse ct : liabilityRepository.summarizeByCurrency(userId)) {
+            List<LiabilityLargestResponse> top = new ArrayList<>(
+                    liabilityRepository.getLargestLiabilities(userId, ct.currency())
+            );
+
+            BigDecimal topTotal = top.stream()
+                    .map(LiabilityLargestResponse::total)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            BigDecimal others = ct.total().subtract(topTotal);
+
+            if (others.compareTo(BigDecimal.ZERO) > 0) {
+                top.add(new LiabilityLargestResponse("Others", others));
+            }
+
+            result.put(ct.currency().getCurrencyCode(), top);
+        }
+
+        return result;
     }
 
     @Transactional
