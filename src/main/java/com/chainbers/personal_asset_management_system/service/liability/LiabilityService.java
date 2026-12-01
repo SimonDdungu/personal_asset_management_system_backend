@@ -1,6 +1,7 @@
 package com.chainbers.personal_asset_management_system.service.liability;
 
 import com.chainbers.personal_asset_management_system.dto.liability.*;
+import com.chainbers.personal_asset_management_system.dto.metrics.CurrencyTotal;
 import com.chainbers.personal_asset_management_system.entity.liability.Liability;
 import com.chainbers.personal_asset_management_system.entity.user.User;
 import com.chainbers.personal_asset_management_system.repository.liability.LiabilityRepository;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -82,6 +84,14 @@ public class LiabilityService {
         if (request.maturityDate() != null) liability.setMaturityDate(request.maturityDate());
         if (request.description() != null) liability.setDescription(request.description());
         return toResponse(liability);
+    }
+
+    public List<CurrencyTotal> getTotalOutstandingLiabilities(UUID userId) {
+        return liabilityRepository.sumOutstandingByCurrency(userId);
+    }
+
+    public List<LiabilitySummaryResponse> getLiabilitySummary(UUID userId) {
+        return liabilityRepository.summarizeByCurrency(userId);
     }
 
     @Transactional
