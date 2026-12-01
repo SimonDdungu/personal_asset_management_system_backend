@@ -85,7 +85,24 @@ public class LiabilityPaymentService {
 
     @Transactional
     public void delete(UUID id, UUID userId) {
-        paymentRepository.delete(findPayment(id, userId));
+        LiabilityPayment payment = paymentRepository.findByIdAndLiabilityUserId(id, userId)
+                .orElseThrow(() -> new EntityNotFoundException("Liability payment not found"));
+
+        Liability liability = payment.getLiability();
+
+        liability.setOutstandingAmount(liability.getOutstandingAmount().add(payment.getAmountPaid()));
+        liability.setOutstandingAmountUpdatedAt(Instant.now());
+
+        liabilityRepository.save(liability);
+
+        LiabilityValuationHistory history = new LiabilityValuationHistory();
+        history.setLiability(liability);
+        history.setOutstandingAmount(liability.getOutstandingAmount());
+        history.setCurrency(liability.getCurrency());
+
+        liabilityValuationHistoryRepository.save(history);
+
+        paymentRepository.delete(payment);
     }
 
     @Transactional(readOnly = true)
