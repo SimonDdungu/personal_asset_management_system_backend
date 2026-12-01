@@ -25,9 +25,11 @@ public record CreateRealEstateRequest(
         @Size(max = 255, message = "Address of real estate exceeds limit.")
         String address,
 
+        @NotNull(message = "Number of bedrooms is required.")
         @Min(value = 0, message = "Number of Bedrooms cannot be less than 0.")
         Integer numberBedrooms,
 
+        @NotNull(message = "Number of bathrooms is required.")
         @Min(value = 0, message = "Number of Bathrooms cannot be less than 0.")
         Integer numberBathrooms,
 
