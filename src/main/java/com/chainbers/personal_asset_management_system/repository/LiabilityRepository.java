@@ -1,0 +1,24 @@
+package com.chainbers.personal_asset_management_system.repository;
+
+import com.chainbers.personal_asset_management_system.dto.metrics.CurrencyTotal;
+import com.chainbers.personal_asset_management_system.entity.liability.Liability;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface LiabilityRepository extends JpaRepository<Liability, UUID>, JpaSpecificationExecutor<Liability> {
+    Optional<Liability> findByIdAndUserId(UUID id, UUID userId);
+
+    @Query("""
+    select l.currency as currency, sum(l.outstandingAmount) as total
+    from Liability l
+    where l.user.id = :userId
+    group by l.currency
+    """)
+    List<CurrencyTotal> sumOutstandingByCurrency(@Param("userId") UUID userId);
+}
