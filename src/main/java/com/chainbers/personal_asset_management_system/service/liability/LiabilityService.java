@@ -3,9 +3,11 @@ package com.chainbers.personal_asset_management_system.service.liability;
 import com.chainbers.personal_asset_management_system.dto.liability.*;
 import com.chainbers.personal_asset_management_system.dto.metrics.CurrencyTotal;
 import com.chainbers.personal_asset_management_system.entity.liability.Liability;
+import com.chainbers.personal_asset_management_system.entity.liability.LiabilityValuationHistory;
 import com.chainbers.personal_asset_management_system.entity.user.User;
 import com.chainbers.personal_asset_management_system.repository.assets.AssetsRepository;
 import com.chainbers.personal_asset_management_system.repository.liability.LiabilityRepository;
+import com.chainbers.personal_asset_management_system.repository.liability.LiabilityValuationHistoryRepository;
 import com.chainbers.personal_asset_management_system.repository.user.UserRepository;
 import com.chainbers.personal_asset_management_system.specifications.liability.LiabilitySpecification;
 import jakarta.persistence.EntityNotFoundException;
@@ -24,7 +26,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class LiabilityService {
     private final LiabilityRepository liabilityRepository;
-    private final AssetsRepository assetsRepository;
+    private final LiabilityValuationHistoryRepository liabilityValuationHistoryRepository;
     private final UserRepository userRepository;
 
     private Liability findLiability(UUID id, UUID userId) {
@@ -54,7 +56,18 @@ public class LiabilityService {
         liability.setStartDate(request.startDate());
         liability.setMaturityDate(request.maturityDate());
         liability.setDescription(request.description());
-        return toResponse(liabilityRepository.save(liability));
+
+        Liability savedLiability = liabilityRepository.save(liability);
+
+        LiabilityValuationHistory history = new LiabilityValuationHistory();
+        history.setLiability(savedLiability);
+        history.setOutstandingAmount(savedLiability.getOutstandingAmount());
+        history.setCurrency(savedLiability.getCurrency());
+        history.setRecordedAt(Instant.now());
+
+        liabilityValuationHistoryRepository.save(history);
+
+        return toResponse(savedLiability);
     }
 
     @Transactional
