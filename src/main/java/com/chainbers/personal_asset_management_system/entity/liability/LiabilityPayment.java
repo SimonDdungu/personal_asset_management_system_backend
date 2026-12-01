@@ -22,11 +22,11 @@ public class LiabilityPayment {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "liability_id", nullable = false)
+    @JoinColumn(name = "liability_id", nullable = false, updatable = false)
     private Liability liability;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "payment_schedule_id", nullable = false)
+    @JoinColumn(name = "payment_schedule_id")
     private LiabilityPaymentSchedule paymentSchedule;
 
     @Column(name = "amount_paid", nullable = false, precision = 19, scale = 2, updatable = false)
@@ -37,9 +37,6 @@ public class LiabilityPayment {
 
     @Column
     private String reference;
-
-    @Column
-    private String description;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

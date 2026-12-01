@@ -254,14 +254,14 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     @Query("""
     select a.currency as currency, sum(h.value) as total
     from Assets a
-    join AssetValutionHistory h on h.asset = a
+    join AssetValuationHistory h on h.assets = a
     where a.user.id = :userId
       and a.createdAt < :monthEnd
       and (a.deletedAt is null or a.deletedAt >= :monthEnd)
       and h.recordedAt = (
           select max(h2.recordedAt)
-          from AssetValutionHistory h2
-          where h2.asset = a
+          from AssetValuationHistory h2
+          where h2.assets = a
             and h2.recordedAt < :monthEnd
       )
     group by a.currency
@@ -271,15 +271,15 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     @Query("""
     select a.currency as currency, sum(h.value) as total
     from Assets a
-    join AssetValutionHistory h on h.asset = a
+    join AssetValuationHistory h on h.assets = a
     where a.user.id = :userId
       and a.assetCategory.assetType.name = 'Physical Assets'
       and a.createdAt < :monthEnd
       and (a.deletedAt is null or a.deletedAt >= :monthEnd)
       and h.recordedAt = (
           select max(h2.recordedAt)
-          from AssetValutionHistory h2
-          where h2.asset = a
+          from AssetValuationHistory h2
+          where h2.assets = a
             and h2.recordedAt < :monthEnd
       )
     group by a.currency
@@ -289,15 +289,15 @@ public interface AssetsRepository extends JpaRepository<Assets, UUID>, JpaSpecif
     @Query("""
     select a.currency as currency, sum(h.value) as total
     from Assets a
-    join AssetValutionHistory h on h.asset = a
+    join AssetValuationHistory h on h.assets = a
     where a.user.id = :userId
       and a.assetCategory.assetType.name = 'Financial Assets'
       and a.createdAt < :monthEnd
       and (a.deletedAt is null or a.deletedAt >= :monthEnd)
       and h.recordedAt = (
           select max(h2.recordedAt)
-          from AssetValutionHistory h2
-          where h2.asset = a
+          from AssetValuationHistory h2
+          where h2.assets = a
             and h2.recordedAt < :monthEnd
       )
     group by a.currency

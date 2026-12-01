@@ -59,6 +59,9 @@ public class Assets {
     @Column
     private String description;
 
+    @Column
+    private String location;
+
     @Column(nullable = false, length = 3)
     private Currency currency;
 

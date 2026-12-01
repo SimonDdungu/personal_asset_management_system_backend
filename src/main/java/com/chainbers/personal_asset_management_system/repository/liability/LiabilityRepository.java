@@ -1,4 +1,4 @@
-package com.chainbers.personal_asset_management_system.repository;
+package com.chainbers.personal_asset_management_system.repository.liability;
 
 import com.chainbers.personal_asset_management_system.dto.metrics.CurrencyTotal;
 import com.chainbers.personal_asset_management_system.entity.liability.Liability;

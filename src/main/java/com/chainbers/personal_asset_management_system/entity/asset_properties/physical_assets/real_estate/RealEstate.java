@@ -37,10 +37,10 @@ public class RealEstate {
     @Column(name = "rental_income_currency", length = 3)
     private Currency rentalIncomeCurrency;
 
-    @Column(name = "number_bedrooms")
+    @Column(name = "number_bedrooms", nullable = false)
     private Integer numberBedrooms;
 
-    @Column(name = "number_bathrooms")
+    @Column(name = "number_bathrooms", nullable = false)
     private Integer numberBathrooms;
 
     @Column(name = "number_units")

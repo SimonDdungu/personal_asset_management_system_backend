@@ -59,6 +59,9 @@ public class Liability {
     @Column(name = "maturity_date")
     private LocalDate maturityDate;
 
+    @Column
+    private String description;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

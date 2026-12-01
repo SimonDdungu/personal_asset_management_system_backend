@@ -26,11 +26,11 @@ public class LiabilityPaymentSchedule {
     @JoinColumn(name = "liability_id", nullable = false)
     private Liability liability;
 
-    @Column(name = "installment_amount", nullable = false, precision = 19, scale = 2)
-    private BigDecimal installmentAmount;
+    @Column(name = "instalment_amount", nullable = false, precision = 19, scale = 2)
+    private BigDecimal instalmentAmount;
 
-    @Column(name = "installment_due_date", nullable = false)
-    private LocalDate installmentDueDate;
+    @Column(name = "instalment_due_date", nullable = false)
+    private LocalDate instalmentDueDate;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

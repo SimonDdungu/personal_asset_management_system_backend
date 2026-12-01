@@ -2,10 +2,10 @@ package com.chainbers.personal_asset_management_system.service.assets_properties
 
 import com.chainbers.personal_asset_management_system.dto.asset_properties.financial_assets.bank_account.*;
 import com.chainbers.personal_asset_management_system.entity.asset_properties.financial_assets.bank_account.BankAccount;
-import com.chainbers.personal_asset_management_system.entity.assets.AssetValutionHistory;
+import com.chainbers.personal_asset_management_system.entity.assets.AssetValuationHistory;
 import com.chainbers.personal_asset_management_system.entity.assets.Assets;
 import com.chainbers.personal_asset_management_system.repository.asset_properties.financial_assets.bank_account.BankAccountRepository;
-import com.chainbers.personal_asset_management_system.repository.assets.AssetValutionHistoryRepository;
+import com.chainbers.personal_asset_management_system.repository.assets.AssetValuationHistoryRepository;
 import com.chainbers.personal_asset_management_system.repository.assets.AssetsRepository;
 import com.chainbers.personal_asset_management_system.service.asset_files.documents.AssetDocumentService;
 import com.chainbers.personal_asset_management_system.specifications.asset_properties.financial_assets.bank_account.BankAccountSpecification;
@@ -27,7 +27,7 @@ import java.util.UUID;
 public class BankAccountService {
     private final BankAccountRepository bankAccountRepository;
     private final AssetsRepository assetsRepository;
-    private final AssetValutionHistoryRepository assetValutionHistoryRepository;
+    private final AssetValuationHistoryRepository assetValuationHistoryRepository;
     private final AssetDocumentService assetDocumentService;
 
     private BankAccount findBankAccount(UUID id, UUID userId) {
@@ -114,10 +114,10 @@ public class BankAccountService {
         if (valueChanged) {
             asset.setCurrentValue(value);
             asset.setCurrentValueUpdatedAt(Instant.now());
-            AssetValutionHistory history = new AssetValutionHistory();
-            history.setAsset(asset);
+            AssetValuationHistory history = new AssetValuationHistory();
+            history.setAssets(asset);
             history.setValue(value);
-            assetValutionHistoryRepository.save(history);
+            assetValuationHistoryRepository.save(history);
         }
         assetsRepository.save(asset);
     }

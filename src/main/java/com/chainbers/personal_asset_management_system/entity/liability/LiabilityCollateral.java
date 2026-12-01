@@ -26,7 +26,7 @@ public class LiabilityCollateral {
     @JoinColumn(name = "liability_id", nullable = false)
     private Liability liability;
 
-    @Column
+    @Column(nullable = false)
     private String name;
 
     @Column

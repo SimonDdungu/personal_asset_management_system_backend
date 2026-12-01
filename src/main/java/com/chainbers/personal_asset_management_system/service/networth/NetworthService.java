@@ -2,7 +2,7 @@ package com.chainbers.personal_asset_management_system.service.networth;
 
 import com.chainbers.personal_asset_management_system.dto.metrics.CurrencyTotal;
 import com.chainbers.personal_asset_management_system.dto.networth.NetworthResponse;
-import com.chainbers.personal_asset_management_system.repository.LiabilityRepository;
+import com.chainbers.personal_asset_management_system.repository.liability.LiabilityRepository;
 import com.chainbers.personal_asset_management_system.repository.assets.AssetsRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

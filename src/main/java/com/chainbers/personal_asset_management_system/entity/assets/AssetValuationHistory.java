@@ -12,17 +12,17 @@ import java.util.Currency;
 import java.util.UUID;
 
 @Entity
-@Table(name = "asset_value_history")
+@Table(name = "assets_valuation_history", indexes = {@Index(name = "idx_asset_valuation_history_asset_date", columnList = "asset_id, recorded_at")})
 @Getter
 @Setter
 @NoArgsConstructor
-public class AssetValueHistory {
+public class AssetValuationHistory {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "asset_id", nullable = false)
+    @JoinColumn(name = "asset_id", nullable = false, updatable = false)
     private Assets assets;
 
     @Column(nullable = false, length = 3, updatable = false)

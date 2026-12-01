@@ -43,7 +43,7 @@ public class AssetsService {
     private final AssetDocumentUploadRepository assetDocumentUploadRepository;
     private final AssetImageService assetImageService;
     private final AssetDocumentService assetDocumentService;
-    private final AssetValutionHistoryRepository assetValutionHistoryRepository;
+    private final AssetValuationHistoryRepository assetValuationHistoryRepository;
 
     private AssetCategory findCategory(String category) {
         return assetCategoryRepository.findByName(category)
@@ -99,11 +99,11 @@ public class AssetsService {
 
         Assets savedAsset = assetsRepository.save(assets);
 
-        AssetValutionHistory history = new AssetValutionHistory();
-        history.setAsset(savedAsset);
+        AssetValuationHistory history = new AssetValuationHistory();
+        history.setAssets(savedAsset);
         history.setValue(savedAsset.getCurrentValue());
 
-        assetValutionHistoryRepository.save(history);
+        assetValuationHistoryRepository.save(history);
 
         return savedAsset;
     }
@@ -135,11 +135,11 @@ public class AssetsService {
             assets.setCurrentValue(request.currentValue());
             assets.setCurrentValueUpdatedAt(Instant.now());
 
-            AssetValutionHistory history = new AssetValutionHistory();
-            history.setAsset(assets);
+            AssetValuationHistory history = new AssetValuationHistory();
+            history.setAssets(assets);
             history.setValue(assets.getCurrentValue());
 
-            assetValutionHistoryRepository.save(history);
+            assetValuationHistoryRepository.save(history);
         }
 
         assets.setUpdatedAt(Instant.now());

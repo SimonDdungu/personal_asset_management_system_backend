@@ -35,11 +35,11 @@ public class Miscellaneous {
     @Column
     private String material;
 
+    @Column
+    private String color;
+
     @Column(name = "serial_number")
     private String serialNumber;
-
-    @Column
-    private String description;
 
     @Column
     private Integer year;
