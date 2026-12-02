@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.Currency;
 
 public record LiabilitySearchFilter(
-        String creditor, LiabilityCategory category, Currency currency,
+        String name, String creditor, LiabilityCategory category, Currency currency,
         BigDecimal minOriginalAmount, BigDecimal maxOriginalAmount,
         BigDecimal minOutstandingAmount, BigDecimal maxOutstandingAmount, Boolean secured,
         BigDecimal minInterestRate, BigDecimal maxInterestRate,

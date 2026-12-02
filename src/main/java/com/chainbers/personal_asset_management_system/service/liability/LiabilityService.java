@@ -49,6 +49,7 @@ public class LiabilityService {
                 .orElseThrow(() -> new EntityNotFoundException("User not found: " + userId));
         Liability liability = new Liability();
         liability.setUser(user);
+        liability.setName(request.name());
         liability.setCreditor(request.creditor());
         liability.setCategory(request.category());
         liability.setCurrency(request.currency());
@@ -78,6 +79,7 @@ public class LiabilityService {
     public LiabilityResponse update(UUID id, UpdateLiabilityRequest request, UUID userId) {
         Liability liability = findLiability(id, userId);
 
+        if(request.name() != null && !request.name().isBlank()) liability.setName(request.name());
         if (request.creditor() != null && !request.creditor().isBlank()) liability.setCreditor(request.creditor());
         if (request.category() != null) liability.setCategory(request.category());
 
@@ -163,6 +165,7 @@ public class LiabilityService {
     public Page<LiabilitySearchResponse> search(LiabilitySearchFilter filter, UUID userId, Pageable pageable) {
         Specification<Liability> specification = Specification.allOf(
                 LiabilitySpecification.belongsTo(userId),
+                LiabilitySpecification.nameContains(filter.name()),
                 LiabilitySpecification.creditorContains(filter.creditor()),
                 LiabilitySpecification.categoryIs(filter.category()),
                 LiabilitySpecification.currencyIs(filter.currency()),
@@ -182,14 +185,14 @@ public class LiabilityService {
     }
 
     private LiabilityResponse toResponse(Liability l) {
-        return new LiabilityResponse(l.getId(), l.getCreditor(), l.getCategory(), l.getCurrency(),
+        return new LiabilityResponse(l.getId(), l.getName(), l.getCreditor(), l.getCategory(), l.getCurrency(),
                 l.getOriginalAmount(), l.getOutstandingAmount(), l.getOutstandingAmountUpdatedAt(),
                 l.isSecured(), l.getInterestRate(), l.getStartDate(), l.getMaturityDate(),
                 l.getDescription(), l.getCreatedAt(), l.getUpdatedAt());
     }
 
     private LiabilitySearchResponse toSearchResponse(Liability l) {
-        return new LiabilitySearchResponse(l.getId(), l.getCreditor(), l.getCategory(), l.getCurrency(),
+        return new LiabilitySearchResponse(l.getId(), l.getName(), l.getCreditor(), l.getCategory(), l.getCurrency(),
                 l.getOriginalAmount(), l.getOutstandingAmount(), l.isSecured(), l.getMaturityDate());
     }
 }

@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.util.Currency;
 
 public record UpdateLiabilityRequest(
+        @Size(max = 255) String name,
         @Size(max = 255) String creditor,
         LiabilityCategory category,
         Currency currency,

@@ -14,6 +14,11 @@ public class LiabilitySpecification {
         return (root, query, cb) -> cb.equal(root.get("user").get("id"), userId);
     }
 
+    public static Specification<Liability> nameContains(String name) {
+        return (root, query, cb) -> name == null || name.isBlank() ? null
+                : cb.like(cb.lower(root.get("name")), "%" + name.trim().toLowerCase() + "%");
+    }
+
     public static Specification<Liability> creditorContains(String creditor) {
         return (root, query, cb) -> creditor == null || creditor.isBlank() ? null
                 : cb.like(cb.lower(root.get("creditor")), "%" + creditor.trim().toLowerCase() + "%");

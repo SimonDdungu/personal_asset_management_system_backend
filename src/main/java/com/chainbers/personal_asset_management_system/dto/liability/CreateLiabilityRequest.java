@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.util.Currency;
 
 public record CreateLiabilityRequest(
+        @NotBlank @Size(max = 255) String name,
         @NotBlank @Size(max = 255) String creditor,
         @NotNull LiabilityCategory category,
         @NotNull Currency currency,

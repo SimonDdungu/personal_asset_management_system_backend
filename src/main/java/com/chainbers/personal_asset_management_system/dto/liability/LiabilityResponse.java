@@ -9,7 +9,7 @@ import java.util.Currency;
 import java.util.UUID;
 
 public record LiabilityResponse(
-        UUID id, String creditor, LiabilityCategory category, Currency currency,
+        UUID id, String name, String creditor, LiabilityCategory category, Currency currency,
         BigDecimal originalAmount, BigDecimal outstandingAmount, Instant outstandingAmountUpdatedAt,
         boolean secured, BigDecimal interestRate, LocalDate startDate, LocalDate maturityDate,
         String description, Instant createdAt, Instant updatedAt
