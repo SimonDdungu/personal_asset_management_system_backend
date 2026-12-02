@@ -8,7 +8,7 @@ import java.util.Currency;
 import java.util.UUID;
 
 public record LiabilitySearchResponse(
-        UUID id, String creditor, LiabilityCategory category, Currency currency,
+        UUID id, String name, String creditor, LiabilityCategory category, Currency currency,
         BigDecimal originalAmount, BigDecimal outstandingAmount, boolean secured,
         LocalDate maturityDate
 ) {}
