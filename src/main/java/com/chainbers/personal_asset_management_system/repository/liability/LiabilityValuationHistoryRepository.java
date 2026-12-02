@@ -3,14 +3,19 @@ package com.chainbers.personal_asset_management_system.repository.liability;
 import com.chainbers.personal_asset_management_system.dto.metrics.CurrencyTotal;
 import com.chainbers.personal_asset_management_system.entity.liability.LiabilityValuationHistory;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-public interface LiabilityValuationHistoryRepository extends JpaRepository<LiabilityValuationHistory, UUID> {
+public interface LiabilityValuationHistoryRepository extends JpaRepository<LiabilityValuationHistory, UUID>,
+        JpaSpecificationExecutor<LiabilityValuationHistory> {
+    Optional<LiabilityValuationHistory> findByIdAndLiabilityUserId(UUID id, UUID userId);
+
     @Query("""
     select l.currency as currency, sum(h.outstandingAmount) as total
     from Liability l

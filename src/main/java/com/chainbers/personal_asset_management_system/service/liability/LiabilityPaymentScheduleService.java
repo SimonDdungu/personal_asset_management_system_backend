@@ -12,9 +12,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -37,6 +40,13 @@ public class LiabilityPaymentScheduleService {
                 .orElseThrow(() -> new EntityNotFoundException("Liability not found: " + id));
     }
 
+    private void validateInstalmentAmount(BigDecimal instalmentAmount, Liability liability) {
+        if (instalmentAmount.compareTo(liability.getOutstandingAmount()) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Instalment amount cannot exceed the liability's outstanding balance");
+        }
+    }
+
     @Transactional(readOnly = true)
     public LiabilityPaymentScheduleResponse getById(UUID id, UUID userId) {
         return toResponse(findSchedule(id, userId));
@@ -44,8 +54,11 @@ public class LiabilityPaymentScheduleService {
 
     @Transactional
     public LiabilityPaymentScheduleResponse create(CreateLiabilityPaymentScheduleRequest request, UUID userId) {
+        Liability liability = findLiability(request.liabilityId(), userId);
+        validateInstalmentAmount(request.instalmentAmount(), liability);
+
         LiabilityPaymentSchedule schedule = new LiabilityPaymentSchedule();
-        schedule.setLiability(findLiability(request.liabilityId(), userId));
+        schedule.setLiability(liability);
         schedule.setInstalmentAmount(request.instalmentAmount());
         schedule.setInstalmentDueDate(request.instalmentDueDate());
         schedule.setFrequency(request.frequency());
@@ -56,7 +69,10 @@ public class LiabilityPaymentScheduleService {
     @Transactional
     public LiabilityPaymentScheduleResponse update(UUID id, UpdateLiabilityPaymentScheduleRequest request, UUID userId) {
         LiabilityPaymentSchedule schedule = findSchedule(id, userId);
-        if (request.instalmentAmount() != null) schedule.setInstalmentAmount(request.instalmentAmount());
+        if (request.instalmentAmount() != null) {
+            validateInstalmentAmount(request.instalmentAmount(), schedule.getLiability());
+            schedule.setInstalmentAmount(request.instalmentAmount());
+        }
         if (request.instalmentDueDate() != null) schedule.setInstalmentDueDate(request.instalmentDueDate());
         if (request.frequency() != null) schedule.setFrequency(request.frequency());
         if (request.active() != null) schedule.setActive(request.active());
