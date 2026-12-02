@@ -4,6 +4,7 @@ import com.chainbers.personal_asset_management_system.config.data_seeds.assets.A
 import com.chainbers.personal_asset_management_system.config.data_seeds.assets.AssetCategorySeeder;
 import com.chainbers.personal_asset_management_system.config.data_seeds.assets.AssetDocumentTypeSeeder;
 import com.chainbers.personal_asset_management_system.config.data_seeds.assets.AssetTypeSeeder;
+import com.chainbers.personal_asset_management_system.config.data_seeds.assets_properties.LiabilitySeeder;
 import com.chainbers.personal_asset_management_system.config.data_seeds.assets_properties.RealEstateSeeder;
 import com.chainbers.personal_asset_management_system.entity.asset_files.documents.AssetDocumentType;
 import com.chainbers.personal_asset_management_system.entity.assets.Acquisition;
@@ -38,6 +39,7 @@ public class DataSeeder implements CommandLineRunner {
 
     private final UserRepository userRepository;
     private final RealEstateSeeder realEstateSeeder;
+    private final LiabilitySeeder liabilitySeeder;
 
     @Override
     @Transactional
@@ -50,7 +52,8 @@ public class DataSeeder implements CommandLineRunner {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with ID: " + userId));
 
-        realEstateSeeder.seedRealEstate(user);
+//        realEstateSeeder.seedRealEstate(user);
+//        liabilitySeeder.seedLiabilities(user);
     }
 
 }
