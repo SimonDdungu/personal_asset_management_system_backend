@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -40,7 +42,8 @@ public class MachineryController {
 
     @GetMapping
     public Page<MachinerySearchResponse> searchMachinery(
-            @ModelAttribute MachinerySearchFilter filters, @AuthenticationPrincipal User user, Pageable pageable) {
+            @ModelAttribute MachinerySearchFilter filters, @AuthenticationPrincipal User user,
+            @PageableDefault(sort = "updatedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return machineryService.search(filters, user.getId(), pageable);
     }
 }

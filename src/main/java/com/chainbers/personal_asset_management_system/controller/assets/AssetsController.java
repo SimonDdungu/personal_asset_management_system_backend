@@ -14,6 +14,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -45,7 +47,8 @@ public class AssetsController {
     }
 
     @GetMapping
-    public Page<AssetsResponse> searchAssets(AssetSearchFilter filters, @AuthenticationPrincipal User user, Pageable pageable) {
+    public Page<AssetsResponse> searchAssets(AssetSearchFilter filters, @AuthenticationPrincipal User user,
+                                             @PageableDefault(sort = "updatedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return assetsService.search(filters, user.getId(), pageable);
     }
 
@@ -133,7 +136,8 @@ public class AssetsController {
     }
 
     @GetMapping("/deleted")
-    public Page<AssetsResponse> getDeletedAssets(@AuthenticationPrincipal User user, Pageable pageable) {
+    public Page<AssetsResponse> getDeletedAssets(@AuthenticationPrincipal User user,
+                                                 @PageableDefault(sort = "updatedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return assetsService.getDeletedAssets(user.getId(), pageable);
     }
 

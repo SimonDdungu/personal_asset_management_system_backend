@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -52,7 +54,8 @@ public class LiabilityPaymentScheduleController {
 
     @GetMapping
     public Page<LiabilityPaymentScheduleSearchResponse> search(@ModelAttribute LiabilityPaymentScheduleSearchFilter filter,
-                                                               @AuthenticationPrincipal User user, Pageable pageable) {
+                                                               @AuthenticationPrincipal User user,
+                                                               @PageableDefault(sort = "updatedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return scheduleService.search(filter, user.getId(), pageable);
     }
 }

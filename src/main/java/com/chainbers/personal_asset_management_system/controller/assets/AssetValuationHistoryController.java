@@ -10,6 +10,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -42,7 +44,8 @@ public class AssetValuationHistoryController {
 
     @GetMapping
     public Page<AssetValuationHistorySearchResponse> search(@ModelAttribute AssetValuationHistorySearchFilter filter,
-                                                            @AuthenticationPrincipal User user, Pageable pageable) {
+                                                            @AuthenticationPrincipal User user,
+                                                            @PageableDefault(sort = "recordedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return assetValuationHistory.search(filter, user.getId(), pageable);
     }
 }

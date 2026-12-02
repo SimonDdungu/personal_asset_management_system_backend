@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -43,7 +45,7 @@ public class CollectiblesValuablesController {
     @GetMapping
     public Page<CollectiblesValuablesSearchResponse> searchCollectibles(
             @ModelAttribute CollectiblesValuablesSearchFilter filters, @AuthenticationPrincipal User user,
-            Pageable pageable) {
+            @PageableDefault(sort = "updatedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return collectiblesValuablesService.search(filters, user.getId(), pageable);
     }
 }
