@@ -4,11 +4,8 @@ import com.chainbers.personal_asset_management_system.dto.asset_files.images.Ass
 import com.chainbers.personal_asset_management_system.dto.asset_files.images.AssetImageUploadResponse;
 import com.chainbers.personal_asset_management_system.dto.asset_files.images.CreateAssetImageRequest;
 import com.chainbers.personal_asset_management_system.dto.asset_files.images.UpdateAssetImageRequest;
-import com.chainbers.personal_asset_management_system.entity.assets.Assets;
 import com.chainbers.personal_asset_management_system.entity.user.User;
-import com.chainbers.personal_asset_management_system.repository.assets.AssetsRepository;
 import com.chainbers.personal_asset_management_system.service.asset_files.images.AssetImageService;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +25,11 @@ public class AssetImagesController {
     @PostMapping(value = "/{uploadId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public List<AssetImageResponse> addImages(@PathVariable UUID uploadId, @AuthenticationPrincipal User user, @ModelAttribute CreateAssetImageRequest request) {
         return assetImageService.addImages(request, uploadId, user.getId());
+    }
+
+    @PostMapping(value = "/asset/{assetId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public AssetImageUploadResponse addImagesToAsset(@PathVariable UUID assetId, @AuthenticationPrincipal User user, @ModelAttribute CreateAssetImageRequest request) {
+        return assetImageService.addImagesToAsset(request, assetId, user.getId());
     }
 
     @PatchMapping("/{id}")

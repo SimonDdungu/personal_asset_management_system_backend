@@ -27,6 +27,7 @@ import java.util.UUID;
 public class AssetImageService {
     private final AssetImageRepository assetImageRepository;
     private final AssetImageUploadRepository assetImageUploadRepository;
+    private final AssetsRepository assetsRepository;
     private final SupabaseFileStorage fileStorage;
 
     @Transactional
@@ -113,6 +114,62 @@ public class AssetImageService {
                         image.isPrimary()
                 ))
                 .toList();
+    }
+
+    @Transactional
+    public List<AssetImageResponse> addImagesById(CreateAssetImageRequest request, UUID id, UUID userId) {
+        if (assetsRepository.findByIdAndUserIdAndDeletedAtIsNull(id, userId).isPresent()) {
+            return addImagesToAsset(request, id, userId).images();
+        }
+        return addImages(request, id, userId);
+    }
+
+    @Transactional
+    public AssetImageUploadResponse addImagesToAsset(CreateAssetImageRequest request, UUID assetId, UUID userId) {
+        if (request.images() == null || request.images().isEmpty()) {
+            throw new IllegalArgumentException("No images available");
+        }
+
+        Assets asset = assetsRepository.findByIdAndUserIdAndDeletedAtIsNull(assetId, userId)
+                .orElseThrow(() -> new EntityNotFoundException("Asset not found: " + assetId));
+        AssetImageUpload upload = assetImageUploadRepository.findAllByAssetsId(assetId)
+                .stream()
+                .findFirst()
+                .orElseGet(() -> {
+                    AssetImageUpload newUpload = new AssetImageUpload();
+                    newUpload.setAssets(asset);
+                    return assetImageUploadRepository.save(newUpload);
+                });
+
+        List<AssetImage> images = new ArrayList<>();
+        for (MultipartFile file : request.images()) {
+            String imagePath = fileStorage.store("images", file);
+            AssetImage image = new AssetImage();
+            image.setAssetImageUpload(upload);
+            image.setImagePath(imagePath);
+            image.setPrimary(false);
+            image.setOriginalFileName(file.getOriginalFilename());
+            images.add(image);
+        }
+        assetImageRepository.saveAll(images);
+        upload.setUpdatedAt(Instant.now());
+
+        List<AssetImageResponse> imageResponses = assetImageRepository
+                .findAllByAssetImageUploadId(upload.getId())
+                .stream()
+                .map(image -> new AssetImageResponse(
+                        image.getId(),
+                        fileStorage.signedUrl(image.getImagePath()),
+                        image.getOriginalFileName(),
+                        image.isPrimary()))
+                .toList();
+
+        return new AssetImageUploadResponse(
+                upload.getId(),
+                asset.getId(),
+                upload.getUploadedAt(),
+                upload.getUpdatedAt(),
+                imageResponses);
     }
 
     @Transactional
