@@ -2,10 +2,25 @@ spring:
   application:
     name: personal_asset_management_system
 
+  config:
+    import: optional:file:.env[.properties]
+
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${GMAIL_USERNAME:}
+    password: ${GMAIL_APP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
   flyway:
     enabled: true
@@ -23,6 +38,11 @@ spring:
         path: /api/v1
 
 app:
+  notifications:
+    payment-reminders:
+      enabled: ${PAYMENT_REMINDERS_ENABLED:false}
+      cron: ${PAYMENT_REMINDERS_CRON:0 0 8 * * *}
+      zone: ${PAYMENT_REMINDERS_ZONE:UTC}
   jwt:
     secret: ${JWT_SECRET}
     access-expiration-ms: 72000000

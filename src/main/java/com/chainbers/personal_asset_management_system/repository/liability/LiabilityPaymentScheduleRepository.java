@@ -7,12 +7,22 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface LiabilityPaymentScheduleRepository extends JpaRepository<LiabilityPaymentSchedule, UUID>, JpaSpecificationExecutor<LiabilityPaymentSchedule> {
     Optional<LiabilityPaymentSchedule> findByIdAndLiabilityUserId(UUID id, UUID userId);
+
+    @Query("""
+    select s from LiabilityPaymentSchedule s
+    join fetch s.liability l
+    join fetch l.user
+    where s.isActive = true
+      and s.instalmentDueDate <= :dueDate
+    """)
+    List<LiabilityPaymentSchedule> findActiveDueSchedules(@Param("dueDate") LocalDate dueDate);
 
     @Query("""
     select l.currency as currency, sum(p.instalmentAmount) as total, count(p) as count

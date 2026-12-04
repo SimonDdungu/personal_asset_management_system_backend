@@ -1,7 +1,9 @@
 package com.chainbers.personal_asset_management_system.service.notification;
 
 import com.chainbers.personal_asset_management_system.dto.notification.*;
+import com.chainbers.personal_asset_management_system.entity.liability.LiabilityPaymentSchedule;
 import com.chainbers.personal_asset_management_system.entity.notification.Notification;
+import com.chainbers.personal_asset_management_system.entity.notification.NotificationType;
 import com.chainbers.personal_asset_management_system.entity.user.User;
 import com.chainbers.personal_asset_management_system.repository.notification.NotificationRepository;
 import com.chainbers.personal_asset_management_system.repository.user.UserRepository;
@@ -14,6 +16,10 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -47,6 +53,42 @@ public class NotificationService {
         notification.setSentAt(null);
         notification.setRead(false);
         return toResponse(notificationRepository.save(notification));
+    }
+
+    @Transactional
+    public Optional<UUID> preparePaymentReminder(
+            LiabilityPaymentSchedule schedule, String relatedEntityType, ZoneId zoneId) {
+        LocalDate dueDate = schedule.getInstalmentDueDate();
+        var scheduledDate = dueDate.atStartOfDay(zoneId).toInstant();
+        String relatedEntityId = schedule.getId().toString();
+        Optional<Notification> existing = notificationRepository
+                .findByRelatedEntityIdAndRelatedEntityTypeAndScheduledDateAndType(
+                        relatedEntityId, relatedEntityType, scheduledDate, NotificationType.PaymentReminder);
+        if (existing.isPresent()) {
+            return existing.get().getSentAt() == null
+                    ? Optional.of(existing.get().getId())
+                    : Optional.empty();
+        }
+
+        Notification notification = new Notification();
+        notification.setUser(schedule.getLiability().getUser());
+        notification.setTitle("Payment due: " + schedule.getLiability().getName());
+        notification.setMessage("Your payment of " + schedule.getLiability().getCurrency().getCurrencyCode()
+                + " " + schedule.getInstalmentAmount() + " to " + schedule.getLiability().getCreditor()
+                + " is due on " + dueDate + ".");
+        notification.setRelatedEntityId(relatedEntityId);
+        notification.setRelatedEntityType(relatedEntityType);
+        notification.setType(NotificationType.PaymentReminder);
+        notification.setScheduledDate(scheduledDate);
+        notification.setRead(false);
+        return Optional.of(notificationRepository.saveAndFlush(notification).getId());
+    }
+
+    @Transactional
+    public void markPaymentReminderSent(UUID notificationId) {
+        Notification notification = notificationRepository.findById(notificationId)
+                .orElseThrow(() -> new EntityNotFoundException("Notification not found: " + notificationId));
+        notification.setSentAt(Instant.now());
     }
 
     @Transactional
