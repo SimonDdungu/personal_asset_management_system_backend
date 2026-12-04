@@ -2,6 +2,11 @@ spring:
   application:
     name: personal_asset_management_system
 
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
   flyway:
     enabled: true
 
@@ -9,3 +14,33 @@ spring:
     hibernate:
       ddl-auto: validate
 
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 10MB
+    mvc:
+      servlet:
+        path: /api/v1
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-expiration-ms: 72000000
+    refresh-expiration-ms: 2592000000
+  cookie:
+    name: access_token
+    secure: true
+    same-site: Lax
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  seeder:
+    user-id: ${SEEDER_USER_ID}
+
+supabase:
+  url: ${SUPABASE_URL}
+  service-key: ${SUPABASE_SERVICE_KEY}
+  bucket: asset_media
+
+logging:
+  level:
+    root: INFO
