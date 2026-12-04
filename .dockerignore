@@ -1,0 +1,7 @@
+.env
+.git
+.gitignore
+.idea
+target
+src/main/resources/application-local.yml
+*.md
