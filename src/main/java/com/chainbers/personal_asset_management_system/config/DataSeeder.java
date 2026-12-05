@@ -29,8 +29,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
 
-    @Value("${app.seeder.user-id}")
-    private UUID userId;
+//    @Value("${app.seeder.user-id}")
+//    private UUID userId;
 
     private final AcquisitionSeeder acquisitionSeeder;
     private final AssetTypeSeeder assetTypeSeeder;
@@ -49,8 +49,8 @@ public class DataSeeder implements CommandLineRunner {
         assetCategorySeeder.seedAssetCategories();
         assetDocumentTypeSeeder.seedDocumentTypes();
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("User not found with ID: " + userId));
+//        User user = userRepository.findById(userId)
+//                .orElseThrow(() -> new EntityNotFoundException("User not found with ID: " + userId));
 
 //        realEstateSeeder.seedRealEstate(user);
 //        liabilitySeeder.seedLiabilities(user);
